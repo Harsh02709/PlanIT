@@ -20,16 +20,16 @@ Use this exact header, also available in [Plan-IT-Blank.csv](../public/Plan-IT-B
 task_id,task_name,description,assigned_to,priority,duration_days,depends_on,category
 ```
 
-| Field | Contract |
-| --- | --- |
-| task_id | Unique within a project including archived tasks, ignoring case. Begin with a letter or digit. Use up to 32 ASCII letters, digits, dots, underscores or hyphens. |
-| task_name | Required, up to 160 characters. |
-| description | Up to 3,000 characters. |
-| assigned_to | Unique full name, unique first name, prompt alias or blank. Unknown and ambiguous names require choosing a person or explicitly choosing Unassigned. |
-| priority | Low, Medium, High or Critical. |
-| duration_days | 1 to 3,650 whole working days. A day represents six hours of effort by default. Change this in preview. |
-| depends_on | IDs in the same import, in any row order. Wrap multiple IDs in double quotes, for example `"T03,T04"`. |
-| category | Up to 120 characters. |
+| Field         | Contract                                                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| task_id       | Unique within a project including archived tasks, ignoring case. Begin with a letter or digit. Use up to 32 ASCII letters, digits, dots, underscores or hyphens. |
+| task_name     | Required, up to 160 characters.                                                                                                                                  |
+| description   | Up to 3,000 characters.                                                                                                                                          |
+| assigned_to   | Unique full name, unique first name, prompt alias or blank. Unknown and ambiguous names require choosing a person or explicitly choosing Unassigned.             |
+| priority      | Low, Medium, High or Critical.                                                                                                                                   |
+| duration_days | 1 to 3,650 whole working days. A day represents six hours of effort by default. Change this in preview.                                                          |
+| depends_on    | IDs in the same import, in any row order. Wrap multiple IDs in double quotes, for example `"T03,T04"`.                                                           |
+| category      | Up to 120 characters.                                                                                                                                            |
 
 Quote cells containing commas, quotes and newlines. Double any quotes inside a quoted field. CSV is limited to 1,000,000 bytes and 200 tasks at a time. Blank lines at the end are allowed. Avoid formula prefixes. Exports protect spreadsheet cells by prefixing risky values with an apostrophe.
 

@@ -5,13 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/build-offline.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "verify": "npm run lint && npm test && npm run build && npm run test:e2e"
+    "verify": "npm run lint && npm test && npm run build && npm run test:e2e",
+    "test:rules": "node --test tests/rules/*.test.mjs",
+    "test:live": "playwright test --config playwright.live.config.ts",
+    "emulators": "firebase emulators:start --only firestore,auth --project demo-planit",
+    "test:firebase": "firebase emulators:exec --only firestore,auth --project demo-planit \"npm run test:rules && npm run test:live\"",
+    "verify:all": "npm run verify && npm run test:firebase"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "6.0.1",

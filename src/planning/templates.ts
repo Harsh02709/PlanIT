@@ -77,10 +77,16 @@ export function fromTemplate(name: string, project: Project, me: Person): Task[]
   for (const [title, category, duration, ...requires] of library[name]) {
     const task = newTask(project, me, 'T' + String(result.length + 1).padStart(2, '0'))
     result.push({
-      ...task, name: title, category, start: project.start, duration, hours: duration * 6,
-      description: 'Suggested lead — ' + category, depends: requires.map(n => result[n - 1].id),
+      ...task,
+      name: title,
+      category,
+      start: project.start,
+      duration,
+      hours: duration * 6,
+      description: 'Suggested lead — ' + category,
+      depends: requires.map((n) => result[n - 1].id),
     })
   }
   const plan = schedule(result, project, [])
-  return result.map(t => ({ ...t, start: plan.byId[t.id].start, due: plan.byId[t.id].finish }))
+  return result.map((t) => ({ ...t, start: plan.byId[t.id].start, due: plan.byId[t.id].finish }))
 }

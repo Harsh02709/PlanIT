@@ -3,8 +3,9 @@ import { defineConfig } from '@playwright/test'
 
 const origin = 'http://127.0.0.1:5190'
 const baseURL = origin + '/PlanIT/'
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
-  || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+const executablePath =
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
+  (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
 
 export default defineConfig({
   testDir: './tests',

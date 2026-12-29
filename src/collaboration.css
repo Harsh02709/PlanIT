@@ -1,30 +1,120 @@
-.collab { max-width: 960px; display: grid; gap: 16px; grid-template-columns: minmax(0,1fr); overflow-wrap: anywhere }
-.collab .page-head { margin-bottom: 6px }
-.collab-tabs button[aria-pressed=true] { color: var(--accent-text); background: var(--soft); border-color: var(--accent-text) }
-.collab-compose fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 14px; min-width: 0 }
-.collab-compose .spread > select { width: min(335px,100%) }
-.collab-compose .spread > div { margin-left: auto }
-.collab-compose textarea { line-height: 1.55; min-height: 66px }
-.collab-thread, .collab-replies { display: grid; gap: 14px; grid-template-columns: minmax(0,1fr) }
-.collab-thread > button { justify-self: start }
-.collab-author { gap: 8px }
-.collab-author strong { font-weight: 650 }
-.collab-author small { margin-left: auto }
-.collab small { color: var(--muted) }
-.collab-text { white-space: pre-wrap }
-.collab-resource { padding: 14px; display: grid; gap: 10px; border: 1px solid var(--line); background: var(--bg); border-radius: 10px }
-.collab-resource a { font-weight: 650; width: fit-content; gap: 7px }
-.collab-task { color: var(--accent-text); font-size: 13px; font-weight: 600; width: fit-content }
-.collab-task:hover { text-decoration: underline }
-.collab-replies { border-left: 2px solid var(--line); margin-left: 14px; padding-left: 20px }
-.collab-replies > div, .collab-events > div { display: grid; gap: 6px }
-.collab-events > div + div { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px }
-@media(max-width: 560px) {
-  .collab-tabs { gap: 6px }
-  .collab-tabs button { min-height: 42px; font-size: 13px; padding-inline: 9px }
-  .collab-tabs button svg { display: none }
-  .collab .panel { padding: 15px }
-  .collab-author { flex-wrap: wrap }
-  .collab-author small { margin-left: 0 }
-  .collab-replies { margin-left: 6px; padding-left: 14px }
+.collab {
+  max-width: 960px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.collab .page-head {
+  margin-bottom: 6px;
+}
+.collab-tabs button[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--soft);
+  border-color: var(--accent-text);
+}
+.collab-compose fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.collab-compose .spread > select {
+  width: min(335px, 100%);
+}
+.collab-compose .spread > div {
+  margin-left: auto;
+}
+.collab-compose textarea {
+  line-height: 1.55;
+  min-height: 66px;
+}
+.collab-thread,
+.collab-replies {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.collab-thread > button {
+  justify-self: start;
+}
+.collab-author {
+  gap: 8px;
+}
+.collab-author strong {
+  font-weight: 650;
+}
+.collab-author small {
+  margin-left: auto;
+}
+.collab small {
+  color: var(--muted);
+}
+.collab-text {
+  white-space: pre-wrap;
+}
+.collab-resource {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+}
+.collab-resource a {
+  font-weight: 650;
+  width: fit-content;
+  gap: 7px;
+}
+.collab-task {
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+  width: fit-content;
+}
+.collab-task:hover {
+  text-decoration: underline;
+}
+.collab-replies {
+  border-left: 2px solid var(--line);
+  margin-left: 14px;
+  padding-left: 20px;
+}
+.collab-replies > div,
+.collab-events > div {
+  display: grid;
+  gap: 6px;
+}
+.collab-events > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 560px) {
+  .collab-tabs {
+    gap: 6px;
+  }
+  .collab-tabs button {
+    min-height: 42px;
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .collab-tabs button svg {
+    display: none;
+  }
+  .collab .panel {
+    padding: 15px;
+  }
+  .collab-author {
+    flex-wrap: wrap;
+  }
+  .collab-author small {
+    margin-left: 0;
+  }
+  .collab-replies {
+    margin-left: 6px;
+    padding-left: 14px;
+  }
 }

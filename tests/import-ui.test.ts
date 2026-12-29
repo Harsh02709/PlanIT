@@ -15,8 +15,18 @@ function setup() {
   workspace.tasks = []
   const saveTasks = vi.fn<Context['saveTasks']>().mockResolvedValue(undefined)
   const context: Context = {
-    workspace, me: workspace.people[0], project: workspace.projects[0], tasks: [], canManage: true, demo: true,
-    openTask: vi.fn(), createTask: vi.fn(), go: vi.fn(), saveTasks, notify: vi.fn(), createProject: vi.fn()
+    workspace,
+    me: workspace.people[0],
+    project: workspace.projects[0],
+    tasks: [],
+    canManage: true,
+    demo: true,
+    openTask: vi.fn(),
+    createTask: vi.fn(),
+    go: vi.fn(),
+    saveTasks,
+    notify: vi.fn(),
+    createProject: vi.fn(),
   }
   const view = render(createElement(ImportPlan, context))
   return { context, saveTasks, view }
@@ -66,7 +76,7 @@ it('keeps drafts for a safe retry and guards a repeated click', async () => {
   await waitFor(() => expect(screen.getByText('Imported 7 tasks')).toBeTruthy())
   expect(saveTasks).toHaveBeenCalledTimes(2)
   const [first, second] = saveTasks.mock.calls
-  expect(first[0].map(t => t.id)).toEqual(second[0].map(t => t.id))
+  expect(first[0].map((t) => t.id)).toEqual(second[0].map((t) => t.id))
 })
 
 it('bulk assigns and edits pasted lines in preview', async () => {
@@ -80,6 +90,6 @@ it('bulk assigns and edits pasted lines in preview', async () => {
   fireEvent.click(screen.getByText('Confirm import'))
   await waitFor(() => expect(screen.getByText('Imported 2 tasks')).toBeTruthy())
   const tasks = saveTasks.mock.calls[0][0]
-  expect(tasks.map(t => t.name)).toEqual(['First', 'Second draft'])
-  expect(tasks.every(t => t.assignee === context.me.id && t.priority === 'Critical')).toBe(true)
+  expect(tasks.map((t) => t.name)).toEqual(['First', 'Second draft'])
+  expect(tasks.every((t) => t.assignee === context.me.id && t.priority === 'Critical')).toBe(true)
 })

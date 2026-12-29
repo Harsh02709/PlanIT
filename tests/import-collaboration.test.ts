@@ -11,11 +11,22 @@ vi.setConfig({ testTimeout: 20000 })
 function setup() {
   const workspace = seed()
   const project = workspace.projects[0]
-  const tasks = workspace.tasks.filter(t => t.projectId === project.id)
+  const tasks = workspace.tasks.filter((t) => t.projectId === project.id)
   const savePost = vi.fn<(post: Post) => Promise<void>>().mockResolvedValue(undefined)
   const context: Context = {
-    workspace: { ...workspace, posts: [] }, project, tasks, me: workspace.people[0], canManage: true, demo: true,
-    savePost, createTask: vi.fn(), createProject: vi.fn(), saveTasks: vi.fn(), notify: vi.fn(), openTask: vi.fn(), go: vi.fn()
+    workspace: { ...workspace, posts: [] },
+    project,
+    tasks,
+    me: workspace.people[0],
+    canManage: true,
+    demo: true,
+    savePost,
+    createTask: vi.fn(),
+    createProject: vi.fn(),
+    saveTasks: vi.fn(),
+    notify: vi.fn(),
+    openTask: vi.fn(),
+    go: vi.fn(),
   }
   const page = render(createElement(Collaboration, context))
   const update = (...posts: Post[]) => {
@@ -26,7 +37,9 @@ function setup() {
 
 it('scopes threads and replies to the current project', async () => {
   const { context, savePost, update } = setup()
-  fireEvent.change(screen.getByLabelText('Start a discussion'), { target: { value: 'How is the prototype?' } })
+  fireEvent.change(screen.getByLabelText('Start a discussion'), {
+    target: { value: 'How is the prototype?' },
+  })
   fireEvent.click(screen.getByText('Post update'))
   await waitFor(() => expect(context.notify).toHaveBeenCalled())
   const root = savePost.mock.calls[0][0]

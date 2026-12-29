@@ -5,12 +5,13 @@ const dependent = 'Publish the splash page'
 const project = 'Harbor'
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const card = (page: Page, name: string) => page.locator('.task-card').filter({ hasText: name })
-const column = (page: Page, name: string) => page.locator('.board-col').filter({
-  has: page.getByText(name, { exact: true }),
-})
+const column = (page: Page, name: string) =>
+  page.locator('.board-col').filter({
+    has: page.getByText(name, { exact: true }),
+  })
 
 async function login(page: Page, who: string, url: string) {
-  await page.route('**/*', route => {
+  await page.route('**/*', (route) => {
     const dest = new URL(route.request().url())
     if (dest.hostname === '127.0.0.1' && ['5190', '9099', '8086'].includes(dest.port)) {
       return route.continue()
@@ -48,11 +49,15 @@ async function submit(page: Page, version: number) {
   await expect(page.getByRole('dialog')).toBeHidden()
 }
 
-test('two signed-in teammates share a review cycle and unlock a dependent task', async ({ page: owner, browser, baseURL }) => {
+test('two signed-in teammates share a review cycle and unlock a dependent task', async ({
+  page: owner,
+  browser,
+  baseURL,
+}) => {
   const member = await browser.newPage({ serviceWorkers: 'block' })
   const errors: string[] = []
   for (const page of [owner, member]) {
-    page.on('pageerror', error => errors.push(error.name))
+    page.on('pageerror', (error) => errors.push(error.name))
     page.setDefaultTimeout(25_000)
   }
   const key = Date.now().toString(36)
@@ -87,7 +92,10 @@ test('two signed-in teammates share a review cycle and unlock a dependent task',
     await submit(member, 1)
     await expect(column(owner, 'In Review')).toContainText(task)
     await card(owner, task).click()
-    await expect(owner.getByRole('link', { name: 'View evidence' })).toHaveAttribute('href', 'https://example.org/design/1')
+    await expect(owner.getByRole('link', { name: 'View evidence' })).toHaveAttribute(
+      'href',
+      'https://example.org/design/1',
+    )
     await button(owner, 'Request changes').click()
     await owner.getByLabel('Reason').fill('Increase contrast')
     await button(owner, 'Request changes').click()

@@ -83,9 +83,18 @@ service cloud.firestore {
       }
 
       match /projects/{p} {
+        function column(c) {
+          return c.keys().hasOnly(['state','label']) && named(c.label,28);
+        }
+        function validBoard(cols) {
+          return cols is list && cols.size() == 4
+            && column(cols[0]) && column(cols[1]) && column(cols[2]) && column(cols[3])
+            && [cols[0].state,cols[1].state,cols[2].state,cols[3].state].hasAll(['To Do','In Progress','In Review','Done']);
+        }
         function validProject(d) {
           return d.keys().hasOnly(['id','name','description','goal','start','due','color','people','leaders',
-            'archived','days','zone','review','revision','modified','sprints','builds'])
+            'archived','days','zone','review','revision','modified','sprints','builds','columns'])
+            && (!('columns' in d) || validBoard(d.columns))
             && (!('sprints' in d) || (d.sprints is list && d.sprints.size() <= 50))
             && (!('builds' in d) || (d.builds is list && d.builds.size() <= 2))
             && p == d.id && named(d.name,160) && short(d.description,3000) && short(d.goal,1000)
