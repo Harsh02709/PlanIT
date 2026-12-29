@@ -1,0 +1,8 @@
+task_id,task_name,description,assigned_to,priority,duration_days,depends_on,category
+T01,Design wireframes,Create initial UI,Priya,High,2,,Design
+T02,Create database,Set up database,Rahul,High,2,,Backend
+T03,Develop homepage,Build responsive page,Aman,Medium,3,T01,Frontend
+T04,Build login system,Implement authentication,Rahul,High,3,T02,Backend
+T05,Connect frontend,Integrate APIs,Aman,High,2,"T03,T04",Frontend
+T06,Test application,Complete testing,Neha,High,2,T05,Testing
+T07,Release application,Deploy application,Harsh,Critical,1,T06,Release
