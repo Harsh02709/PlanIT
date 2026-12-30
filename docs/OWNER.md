@@ -4,13 +4,26 @@
 
 The site has one operator. Each team has its own workspace owner. Creating a workspace never grants site access.
 
+## Open the dashboard
+
+Open [Site owner sign-in](https://harsh02709.github.io/PlanIT/#/live/admin) in a regular browser tab. Choose **Continue with Google** and select the Google account assigned in Firebase. **Site overview** confirms owner access. You can also choose **Super admin** from the workspace picker or Settings.
+
+| What you see | What to check |
+| --- | --- |
+| Google sign-in closes | Allow pop-ups for `harsh02709.github.io` and keep the Google window open. On Android, try the link in a normal Chrome tab. The app checks owner access after sign-in. |
+| Access restricted after email sign-in | Choose **Sign out**, then **Continue with Google**. Even the same email address needs a Google session for the dashboard. |
+| Access restricted after Google sign-in | Confirm the email. Expand **Check my account** to see your own Firebase User UID. Compare it with the `uid` string in the top-level `platform/owner` document of the default database. After correcting it in the console, tap **Check again**. |
+| Access denied or a missing authorized domain | Confirm the production domain in Authentication and check that the deployed Firestore rules match this release. Keep the owner check enabled. |
+
+Use the UID from Firebase Authentication. A workspace ID, email address or Google profile ID will fail the check. Only assign a UID that you have verified belongs to your own account.
+
 ## Before publishing the site
 
 1. Sign in with the intended Google account. Open [Firebase Users](https://console.firebase.google.com/project/planit-027/authentication/users) and copy the **User UID** for that account. Check the email and Google provider.
 2. In [Firestore Data](https://console.firebase.google.com/project/planit-027/firestore/databases/-default-/data), use **Start collection** at the top level. Set collection ID `platform`, document ID `owner`, field `uid`, type **string**, and paste the copied User UID as the value. Do not use an auto-ID. To change or revoke access, update or delete this document in the console. Protect console access with two-step verification.
 3. In [Sign-in method](https://console.firebase.google.com/project/planit-027/authentication/providers), enable Google and both Email/Password options, including **Email link**. Check the authorized domain `harsh02709.github.io` and verify that email templates link back to the intended site. Password accounts must verify their email. Passwordless links require the matching address and work once. Check Firebase's current email delivery quotas for Spark before inviting a large team.
 4. Back up and review the existing [Firestore rules](https://console.firebase.google.com/project/planit-027/firestore/databases/-default-/rules). For the dedicated PlanIT database, publish the matching [rules file](../firestore.rules) before [publishing the site](RELEASE.md). A Pages deployment cannot change Firestore rules.
-5. After the site update, sign in through Google and open **Super admin** from the workspace picker or Settings. The direct path is `#/live/admin`. Check that another account sees **Access restricted**. Test suspension and restore with a disposable account. Use a test workspace to check pause and resume.
+5. After the site update, open the dashboard and check that another account sees **Access restricted**. Test suspension and restore with a disposable account. Use a test workspace to check pause and resume.
 
 ## Controls
 
@@ -25,4 +38,4 @@ Firestore verifies the Google provider, verified email claim and pinned UID befo
 
 A verified visit updates `platformUsers/{uid}` with the verified email, provider, display name and server time. Visits include reloading live mode. Directory names can be edited by the person. Only the owner can browse the directory. Each recorded action adds a `platformActivity` entry containing the actor UID, workspace ID when applicable, action type and server timestamp. The rules verify identity, time and applicable membership. The client reports the action label. These records are useful for support and can be incomplete, particularly from older clients. Do not treat them as proof of misconduct. No message text, task descriptions, invitation tokens or page URLs are logged.
 
-Review the privacy notice and establish a retention period before inviting others. Activity and directory records persist until an authorized console operator removes them. Removing a Firebase Auth account does not clear Firestore records. Check Firestore usage regularly. A visit adds two writes and each recorded workspace action adds one. Access checks and dashboard queries also consume reads. Server keys do not belong in the web app or repository.
+Review **Privacy** on the sign-in form and establish a retention period before inviting others. Activity and directory records persist until an authorized console operator removes them. Removing a Firebase Auth account does not clear Firestore records. Check Firestore usage regularly. A visit adds two writes and each recorded workspace action adds one. Access checks and dashboard queries also consume reads. Server keys do not belong in the web app or repository.

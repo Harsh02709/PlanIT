@@ -30,7 +30,8 @@ import {
   FileSpreadsheet,
   Menu,
 } from 'lucide-react'
-import { Logo, Avatar, Faces, Stage, TaskCard } from './ui'
+import { Logo, Avatar, Faces, Modal, Stage, TaskCard } from './ui'
+import terms from '../LICENSE?raw'
 import { seed } from './demo'
 import { statuses } from './model'
 import './landing.css'
@@ -219,6 +220,7 @@ const features = [
 ] as const
 export default function Landing({ dark, toggle }: { dark: boolean; toggle: () => void }) {
   const [menu, setMenu] = useState(false)
+  const [showTerms, setShowTerms] = useState(false)
   return (
     <div className="landing">
       <header className="landing-header spread">
@@ -303,14 +305,38 @@ export default function Landing({ dark, toggle }: { dark: boolean; toggle: () =>
         </section>
         <section id="about" className="info">
           <h2>About Plan-IT</h2>
-          <strong>By Harsh Khatri</strong>
+          <strong>
+            PlanIT by Harsh Khatri (
+            <a href="https://github.com/Harsh02709" rel="noreferrer">
+              @Harsh02709
+            </a>
+            )
+          </strong>
           <p>Try a sample project without signing in. Demo edits stay on this device.</p>
         </section>
       </main>
       <VisitorConsent />
       <footer className="spread">
-        <Logo /> Designed &amp; Developed by Harsh Khatri
+        <Logo />
+        <span>
+          © 2026 Harsh Khatri.{' '}
+          <button type="button" aria-haspopup="dialog" onClick={() => setShowTerms(true)}>
+            All rights reserved.
+          </button>
+        </span>
       </footer>
+      {showTerms && (
+        <Modal title="Copyright and permissions" close={() => setShowTerms(false)}>
+          <div className="stack">
+            {terms
+              .trim()
+              .split(/\r?\n\r?\n/)
+              .map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

@@ -371,6 +371,12 @@
 .landing footer {
   color: var(--muted);
   font-size: 13px;
+  text-align: center;
+}
+.landing footer button {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (max-width: 1120px) {
   .sample-col .lucide-ellipsis,

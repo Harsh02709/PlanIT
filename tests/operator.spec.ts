@@ -12,6 +12,9 @@ async function signIn(page: Page, base: string, name: string) {
       : route.abort()
   })
   await page.goto(base + '#/live/admin')
+  await expect(page.getByRole('heading', { name: 'Site owner sign-in' })).toBeVisible()
+  await expect(button(page, 'Continue with email')).toHaveCount(0)
+  await expect(button(page, 'Create account')).toHaveCount(0)
   await page.getByLabel('Test name').fill(name)
   await button(page, 'Sign in to emulator').click()
   await expect(page.getByRole('heading', { name: 'Access restricted' })).toBeVisible()
@@ -45,11 +48,16 @@ test('one Google owner moderates users and workspaces without joining them', asy
       .find((d) => d.fields.email.stringValue === site + '@example.test')!
       .name.split('/')
       .at(-1)
+    expect(id).toBeTruthy()
+    await page.getByText('Check my account').click()
+    await expect(page.getByLabel('Your Firebase User UID')).toHaveValue(id!)
     const set = await page.request.patch(root + 'platform/owner', {
       headers,
       data: { fields: { uid: { stringValue: id } } },
     })
     expect(set.ok()).toBe(true)
+    await button(page, 'Check again').click()
+    await expect(page.getByRole('heading', { name: 'Site overview' })).toBeVisible()
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Site overview' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Recent activity' })).toBeVisible()
@@ -89,7 +97,12 @@ test('one Google owner moderates users and workspaces without joining them', asy
     await expect(button(team, 'Create new project')).toBeVisible()
     await team.goto(base + '#/live/admin')
     await expect(team.getByRole('heading', { name: 'Access restricted' })).toBeVisible()
+    await team.getByText('Check my account').click()
+    await expect(team.getByLabel('Your Firebase User UID')).not.toHaveValue(id!)
+    await expect(team.locator('body')).not.toContainText(site + '@example.test')
     await page.request.delete(root + 'platform/owner', { headers })
+    await expect(page.getByRole('heading', { name: 'Access restricted' })).toBeVisible()
+    await button(page, 'Check again').click()
     await expect(page.getByRole('heading', { name: 'Access restricted' })).toBeVisible()
   } finally {
     await page.request.delete(root + 'platform/owner', { headers })

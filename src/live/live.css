@@ -131,6 +131,28 @@
 .live-card > .primary {
   min-height: 44px;
 }
+.sign-in-preferences > label,
+.sign-in-preferences > button {
+  min-height: 32px;
+  font-size: 13px;
+}
+.sign-in-preferences > button {
+  margin-left: auto;
+}
+.sign-in-preferences > button:hover {
+  text-decoration: underline;
+}
+.owner-check summary {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.owner-check label {
+  margin-block: 12px 8px;
+}
+.live-card .owner-check input[readonly] {
+  font: 13px monospace;
+  background: var(--sub);
+}
 .email-options {
   display: flex;
   align-items: center;

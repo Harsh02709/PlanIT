@@ -70,3 +70,9 @@ Install Chromium with `npx playwright install chromium` if a compatible system v
 Live mode requires the web configuration, authorized hostname and published Firestore rules. GitHub Pages and Firestore have separate deployment steps. A user's device can cache the static demo after the first successful visit. Live data needs a connection.
 
 In-app reminders update while the app is open. GitHub review states and build checks are manually recorded. The app uses links for evidence, with no file hosting. Workspace JSON is an export of loaded records, not a full recovery image. Manage provider usage, account disabling, and permanent cleanup in Firebase Console.
+
+## Copyright
+
+Copyright © 2026 Harsh Khatri. All rights reserved.
+
+You can review PlanIT here and try the hosted demo. For permission to reuse original PlanIT work, contact [@Harsh02709](https://github.com/Harsh02709). See the [terms](LICENSE) and [third-party notices](public/licenses).

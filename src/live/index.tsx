@@ -42,14 +42,19 @@ function Gate({ children, exit, signedIn }: { children: ReactNode; exit: () => v
       <section className="live-card">
         <div className="spread wrap">
           <Logo />
-          <button className="live-back" type="button" onClick={exit}>
+          <button
+            className="live-back"
+            type="button"
+            aria-label={signedIn ? 'Sign out' : 'Back to Plan-IT'}
+            onClick={exit}
+          >
             {signedIn ? (
               <>
                 <LogOut size={16} /> Sign out
               </>
             ) : (
               <>
-                <ArrowLeft size={16} /> Back to Plan-IT
+                <ArrowLeft size={16} /> Back
               </>
             )}
           </button>
@@ -108,6 +113,7 @@ function Retry({ error, retry }: { error: string; retry: () => void }) {
 }
 
 export default function Live({ onBack, remember, children }: Props) {
+  const dashboard = location.hash.split('?')[0] === '#/live/admin'
   const [connection, setConnection] = useState<Client>()
   const [link, setLink] = useState(takeEmailAction)
   const [user, setUser] = useState<User | null>()
@@ -137,7 +143,7 @@ export default function Live({ onBack, remember, children }: Props) {
       run(async () => {
         select(user.uid, '')
         await signOut(connection.auth)
-        onBack()
+        if (!dashboard) onBack()
       })
     if (!user.emailVerified) {
       return (
@@ -152,6 +158,7 @@ export default function Live({ onBack, remember, children }: Props) {
         connection={connection}
         user={user}
         exit={exit}
+        dashboard={dashboard}
       >
         {children}
       </Chooser>
@@ -159,7 +166,13 @@ export default function Live({ onBack, remember, children }: Props) {
   }
   return (
     <Gate exit={onBack}>
-      <h1>{location.hash.startsWith('#/invite/') ? 'Join your team' : 'Welcome to Plan-IT'}</h1>
+      <h1>
+        {dashboard
+          ? 'Site owner sign-in'
+          : location.hash.startsWith('#/invite/')
+            ? 'Join your team'
+            : 'Welcome to Plan-IT'}
+      </h1>
       {!connection || user === undefined ? (
         error ? (
           <Retry
@@ -174,6 +187,8 @@ export default function Live({ onBack, remember, children }: Props) {
         )
       ) : (
         <SignIn
+          key={dashboard ? 'owner' : 'workspace'}
+          ownerSignIn={dashboard}
           auth={connection.auth}
           link={link}
           clearLink={() => setLink('')}
@@ -216,30 +231,30 @@ function AdminLink() {
   )
 }
 
-function Chooser(props: Panel) {
+function Chooser({ dashboard, ...props }: Panel & { dashboard: boolean }) {
   const { user, connection, exit } = props
   const { db } = connection
   const [owner, setOwner] = useState<boolean>()
   const [blocked, setBlocked] = useState<boolean>()
-  const [ready, setReady] = useState(false)
+  const [provider, setProvider] = useState<string | null>()
   const [issue, setIssue] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const dashboard = location.hash.split('?')[0] === '#/live/admin'
-  useEffect(() => {
-    const stop = watchBlock(db, user.uid, setBlocked, (error) => setIssue(message(error)))
-    const stopOwner = watchOwner(db, user.uid, setOwner)
-    return () => {
-      stop()
-      stopOwner()
-    }
-  }, [db, user.uid, attempt])
+  const [ownerIssue, setOwnerIssue] = useState('')
+  const [ownerAttempt, setOwnerAttempt] = useState(0)
+  useEffect(
+    () => watchBlock(db, user.uid, setBlocked, (error) => setIssue(message(error))),
+    [db, user.uid, attempt],
+  )
   useEffect(() => {
     let active = true
-    if (blocked) setReady(false)
+    if (blocked) {
+      setProvider(undefined)
+      setOwner(undefined)
+    }
     if (blocked === false)
       visit(db, user)
-        .then(() => {
-          if (active) setReady(true)
+        .then((method) => {
+          if (active) setProvider(method)
         })
         .catch((error) => {
           if (active) setIssue(message(error))
@@ -248,6 +263,17 @@ function Chooser(props: Panel) {
       active = false
     }
   }, [db, user, blocked, attempt])
+  // Check the provider of this session, even if the account has multiple linked methods.
+  const google = provider === 'google.com'
+  useEffect(() => {
+    if (google && blocked === false)
+      return watchOwner(db, user.uid, setOwner, (error) => setOwnerIssue(message(error)))
+  }, [db, user.uid, google, blocked, ownerAttempt])
+  function checkOwner() {
+    setOwnerIssue('')
+    setOwner(undefined)
+    setOwnerAttempt((n) => n + 1)
+  }
 
   if (blocked)
     return (
@@ -256,11 +282,12 @@ function Chooser(props: Panel) {
         <p>Contact the site owner to restore access.</p>
       </Gate>
     )
-  if (issue || !ready || blocked === undefined || (dashboard && owner === undefined)) {
+  if (issue || provider === undefined || blocked === undefined) {
     const retry = () => {
       setIssue('')
       setBlocked(undefined)
-      setOwner(undefined)
+      setProvider(undefined)
+      checkOwner()
       setAttempt((a) => a + 1)
     }
     return (
@@ -269,17 +296,51 @@ function Chooser(props: Panel) {
       </Gate>
     )
   }
-  if (dashboard)
-    return owner ? (
+  if (dashboard) {
+    if (google && owner === undefined)
+      return (
+        <Gate exit={exit} signedIn>
+          {ownerIssue ? (
+            <Retry error={ownerIssue} retry={checkOwner} />
+          ) : (
+            <Waiting text="Checking owner access…" retry={checkOwner} />
+          )}
+        </Gate>
+      )
+    return google && owner ? (
       <Dashboard connection={connection} user={user} exit={exit} />
     ) : (
       <Gate exit={exit} signedIn>
         <h1>Access restricted</h1>
-        <p>Sign in with the site owner’s Google account.</p>
+        <p>
+          Signed in as <strong>{user.email}</strong>
+        </p>
+        {google ? (
+          <>
+            <p>This Google account has no owner access. Sign out to switch accounts.</p>
+            <details className="owner-check">
+              <summary>Check my account</summary>
+              <label>
+                Your Firebase User UID
+                <input readOnly value={user.uid} onFocus={(event) => event.target.select()} />
+              </label>
+              <p>
+                If you manage this site, compare this ID with the <code>uid</code> string in Firestore’s{' '}
+                <code>platform/owner</code> document. Check again after saving.
+              </p>
+            </details>
+            <button type="button" className="primary" onClick={checkOwner}>
+              Check again
+            </button>
+          </>
+        ) : (
+          <p>Sign out and use Continue with Google. Email sign-in only opens workspaces.</p>
+        )}
         <a href="#/live">Back to workspaces</a>
       </Gate>
     )
-  return <WorkspacePicker {...props} operator={!!owner} />
+  }
+  return <WorkspacePicker {...props} operator={google && !!owner} />
 }
 
 function WorkspacePicker({ connection, user, exit, children, operator }: Panel & { operator: boolean }) {

@@ -55,7 +55,10 @@ jobs:
         with:
           path: dist
   public-demo:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Harsh02709/PlanIT'
+    needs: pages
+    if: >-
+      github.repository == 'Harsh02709/PlanIT' && github.ref == 'refs/heads/main' &&
+      !cancelled() && (github.event_name == 'push' || needs.pages.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -69,6 +72,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Check the published desktop and mobile demo
         run: node scripts/check-site.mjs
+      - name: Check the published owner sign-in on desktop and mobile
+        if: needs.pages.result == 'success'
+        run: node scripts/check-site.mjs --owner
+      - name: Verify Firebase domain and Google sign-in handoff
+        if: needs.pages.result == 'success'
+        run: node scripts/check-site.mjs --google
   pages:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
     needs: verify

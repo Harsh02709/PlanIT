@@ -15,6 +15,7 @@ import {
 } from '@firebase/auth'
 import { ArrowRight, Eye, EyeOff, Mail } from 'lucide-react'
 import { GoogleMark } from '../Landing'
+import { Modal } from '../ui'
 import { client, emulated, googleLogin } from './client'
 
 interface Action {
@@ -86,8 +87,35 @@ const labels = {
 }
 type Mode = 'options' | keyof typeof labels
 
+function AccountPrivacy() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" className="live-back" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        Privacy
+      </button>
+      {open && (
+        <Modal title="Account privacy" close={() => setOpen(false)}>
+          <div className="stack">
+            <p>
+              PlanIT uses Firebase for sign-in. The site owner can see your name, email, sign-in method
+              and when you visit while signed in.
+            </p>
+            <p>
+              To help manage access, PlanIT records the workspace, time and type of action, such as
+              joining a team or updating tasks. The activity log leaves out task text and messages.
+            </p>
+            <p>These records stay in Firebase until the site owner removes them.</p>
+          </div>
+        </Modal>
+      )}
+    </>
+  )
+}
+
 export function SignIn({
   auth,
+  ownerSignIn,
   link,
   clearLink,
   remember,
@@ -95,6 +123,7 @@ export function SignIn({
   action: { run, busy, error, setError },
 }: {
   auth: Auth
+  ownerSignIn: boolean
   link: string
   clearLink: () => void
   remember: boolean
@@ -181,14 +210,16 @@ export function SignIn({
                 'Sign in to emulator'
               ) : (
                 <>
-                  <GoogleMark /> Continue with Google
+                  <GoogleMark /> {busy ? 'Please wait…' : 'Continue with Google'}
                 </>
               )}
             </button>
           </form>
-          <button type="button" className="primary" disabled={busy} onClick={() => change('login')}>
-            <Mail /> Continue with email
-          </button>
+          {!ownerSignIn && (
+            <button type="button" className="primary" disabled={busy} onClick={() => change('login')}>
+              <Mail /> Continue with email
+            </button>
+          )}
         </>
       )}
       {mode === 'link' && <p>We’ll email you a single-use link to sign in without a password.</p>}
@@ -263,26 +294,31 @@ export function SignIn({
           )}
         </form>
       )}
-      {(mode === 'options' || passwordMode || (mode === 'confirm' && !auth.currentUser)) && (
-        <label>
-          <input
-            type="checkbox"
-            disabled={busy}
-            checked={persistent}
-            onChange={(e) => {
-              const checked = e.target.checked
-              void run(async () => {
-                await client(checked)
-                setPersistent(checked)
-              })
-            }}
-          />
-          Stay signed in on this device
-        </label>
-      )}
+      <div className="spread wrap sign-in-preferences">
+        {(mode === 'options' || passwordMode || (mode === 'confirm' && !auth.currentUser)) && (
+          <label>
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={persistent}
+              onChange={(e) => {
+                const checked = e.target.checked
+                void run(async () => {
+                  await client(checked)
+                  setPersistent(checked)
+                })
+              }}
+            />
+            Stay signed in
+          </label>
+        )}
+        <AccountPrivacy />
+      </div>
       {error && <p role="alert">{error}</p>}
       <div className="email-options">
-        {mode === 'options' ? (
+        {ownerSignIn ? (
+          <a href="#/live">Workspace sign-in</a>
+        ) : mode === 'options' ? (
           <>
             New to Plan-IT?{' '}
             <button type="button" disabled={busy} onClick={() => change('register')}>
@@ -304,9 +340,6 @@ export function SignIn({
           Recover your Google account
         </a>
       )}
-      <small className="muted">
-        The site owner sees your account, sign-ins and workspace actions. The log excludes task content.
-      </small>
     </>
   )
 }

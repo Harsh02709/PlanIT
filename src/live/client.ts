@@ -116,7 +116,10 @@ export function admin(space: Space, id: string) {
 const explanations: Record<string, string> = {
   'auth/popup-blocked':
     'Your browser blocked the Google window. Allow pop-ups for this site or open this page in Safari or Chrome and try again.',
-  'auth/popup-closed-by-user': 'Sign-in closed before it finished. Try again in a regular browser tab.',
+  'auth/popup-closed-by-user':
+    'Google sign-in closed. Keep the Google window open until you return to PlanIT. If it closes again, try a regular Chrome tab.',
+  'auth/cancelled-popup-request': 'Another sign-in window opened. Finish signing in there or try again.',
+  'auth/web-storage-unsupported': 'Sign-in needs browser storage. Try a regular Chrome or Safari tab.',
   'auth/unauthorized-domain':
     'The site owner must add this hostname to Firebase Authentication’s authorized domains.',
   'auth/operation-not-allowed':

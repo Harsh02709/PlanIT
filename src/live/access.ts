@@ -45,20 +45,30 @@ export async function visit(db: Firestore, user: User) {
   })
   activity(batch, db, user.uid, 'visit', '')
   await batch.commit()
+  return signInProvider
 }
 
 // The client has no write access to the owner document. Only a fresh, authorized
 // server snapshot opens the panel. Loss of access immediately unmounts it.
-export function watchOwner(db: Firestore, uid: string, update: (isOwner: boolean) => void) {
+export function watchOwner(
+  db: Firestore,
+  uid: string,
+  update: (isOwner: boolean | undefined) => void,
+  fail: (error: Error) => void,
+) {
   return onSnapshot(
     doc(db, 'platform', 'owner'),
     { includeMetadataChanges: true },
     (snapshot) => {
-      update(
-        !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites && snapshot.data()?.uid === uid,
-      )
+      // A cached snapshot means the check is still pending, even if the UID matches.
+      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return update(undefined)
+      update(snapshot.data()?.uid === uid)
     },
-    () => update(false),
+    (error) => {
+      if (error.code === 'permission-denied') return update(false)
+      update(undefined)
+      fail(error)
+    },
   )
 }
 export function watchBlock(

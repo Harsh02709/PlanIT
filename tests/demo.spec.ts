@@ -220,6 +220,19 @@ test('landing artwork follows theme selection, reloads and small screens', async
   await button(page, 'Light theme').click()
   await expect.poll(scene).toContain('/PlanIT/ridges.webp')
 })
+test('project credit links to the creator and the copyright terms open on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.goto('./')
+  await expect(page.getByRole('link', { name: '@Harsh02709' })).toHaveAttribute(
+    'href',
+    'https://github.com/Harsh02709',
+  )
+  await button(page, 'All rights reserved.').click()
+  await expect(dialog(page)).toContainText(readFileSync('LICENSE', 'utf8').trim(), { useInnerText: true })
+  expect(await dialog(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(dialog(page)).toHaveCount(0)
+})
 test('live entry cannot silently enter the fictional workspace', async ({ page }) => {
   await page.route('**/*', (route) =>
     new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort(),

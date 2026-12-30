@@ -79,7 +79,7 @@ export function Modal({
       }}
     >
       <div>
-        <header className="dialog-title">
+        <header className="dialog-title spread">
           <h2>{title}</h2>
           <button className="ghost icon" aria-label="Close" onClick={close}>
             <X />

@@ -70,6 +70,26 @@ test('email accounts require verification before workspaces and can reset a pass
   await expect(page.getByLabel('Workspace name')).toBeVisible()
   await page.goto('./#/live/admin')
   await expect(page.getByRole('heading', { name: 'Access restricted' })).toBeVisible()
+  await expect(page.getByText(/Sign out and use Continue with Google/)).toBeVisible()
+  await expect(button(page, 'Check again')).toHaveCount(0)
+  await button(page, 'Sign out').click()
+  await expect(page.getByRole('heading', { name: 'Site owner sign-in' })).toBeVisible()
+  await expect(button(page, 'Continue with email')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Workspace sign-in' }).click()
+  await expect(button(page, 'Continue with email')).toBeVisible()
+})
+
+test('account privacy is available without leaving the sign-in form', async ({ page }) => {
+  const privacy = page.getByRole('dialog', { name: 'Account privacy' })
+  await expect(privacy).toHaveCount(0)
+  await button(page, 'Continue with email').click()
+  await enterEmail(page, 'test@example.test')
+  await button(page, 'Privacy').click()
+  await expect(privacy).toContainText('site owner')
+  await expect(privacy).toContainText('task text and messages')
+  await button(page, 'Close').click()
+  await expect(privacy).toHaveCount(0)
+  await expect(page.getByLabel('Email address')).toHaveValue('test@example.test')
 })
 
 test('email link needs matching address, is single use, and is removed from the URL', async ({
