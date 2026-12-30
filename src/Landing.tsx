@@ -1,4 +1,5 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
+import { liveEnabled } from './availability'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -244,8 +245,8 @@ export default function Landing({ dark, toggle }: { dark: boolean; toggle: () =>
           <button className="ghost icon" onClick={toggle} aria-label={dark ? 'Light theme' : 'Dark theme'}>
             {dark ? <Sun /> : <Moon />}
           </button>
-          <a href="#/live" className="secondary">
-            Sign in <ArrowUpRight size={16} />
+          <a href={liveEnabled ? '#/live' : '#/demo'} className="secondary">
+            {liveEnabled ? 'Sign in' : 'Open demo'} <ArrowUpRight size={16} />
           </a>
           <button
             className="ghost icon mobile-nav"
@@ -282,10 +283,16 @@ export default function Landing({ dark, toggle }: { dark: boolean; toggle: () =>
             <a className="primary" href="#/demo">
               Explore Demo <ArrowRight size={19} />
             </a>
-            <a className="secondary" href="#/live">
-              <GoogleMark />
-              Sign in with Google
-            </a>
+            {liveEnabled ? (
+              <a className="secondary" href="#/live">
+                <GoogleMark />
+                Sign in with Google
+              </a>
+            ) : (
+              <a className="secondary" href="#/demo/projects/p1/board">
+                <Kanban /> View project board
+              </a>
+            )}
           </div>
           <div className="creator">By Harsh Khatri</div>
         </div>
