@@ -17,7 +17,7 @@
     "emulators": "tests/rules/node_modules/.bin/firebase emulators:start --only firestore,auth --project demo-planit",
     "test:firebase": "tests/rules/node_modules/.bin/firebase emulators:exec --only firestore,auth --project demo-planit \"npm run test:rules && npm run test:live\"",
     "verify:all": "npm run verify && npm run test:firebase",
-    "setup:rules": "npm install --prefix tests/rules --ignore-scripts --no-save --package-lock=false --no-audit --no-fund firebase@13.5.1 @firebase/rules-unit-testing@6.0.0 firebase-tools@16.0.1",
+    "setup:rules": "npm install --prefix tests/rules --ignore-scripts --no-save --package-lock=false --no-audit --no-fund firebase@13.5.1 @firebase/rules-unit-testing@6.0.0 firebase-tools@15.40.0",
     "check:firebase": "node scripts/check-firebase.mjs"
   },
   "dependencies": {

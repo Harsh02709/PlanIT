@@ -1,4 +1,5 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
+import { liveEnabled } from './availability'
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './base.css'
@@ -8,7 +9,7 @@ import Shell from './Shell'
 import type { Session } from './live'
 import { applyLocal } from './workflow'
 import type { Role, Workspace } from './model'
-const Live = lazy(() => import('./live'))
+const Live = liveEnabled ? lazy(() => import('./live')) : null
 type Theme = 'system' | 'light' | 'dark'
 export type Appearance = { theme: Theme; choose: (theme: Theme) => void }
 function Demo({ hash, appearance }: { hash: string; appearance: Appearance }) {
@@ -138,7 +139,16 @@ function App() {
       >
         {mode === 'demo' ? (
           <Demo {...{ hash, appearance: { theme, choose } }} />
-        ) : mode === 'live' || mode === 'invite' ? (
+        ) : !Live && (mode === 'live' || mode === 'invite') ? (
+          <main className="empty stack">
+            <h1>Welcome to Plan-IT</h1>
+            <p role="alert">Team sign-in is unavailable on this demo site. Demo edits stay on this device.</p>
+            <div className="cluster wrap" style={{ justifyContent: 'center' }}>
+              <button className="secondary" onClick={() => (location.hash = '/')}>Back to Plan-IT</button>
+              <a className="primary" href="#/demo">Explore Demo</a>
+            </div>
+          </main>
+        ) : Live && (mode === 'live' || mode === 'invite') ? (
           <Live
             remember={false}
             onBack={() => {

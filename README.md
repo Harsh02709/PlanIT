@@ -1,6 +1,6 @@
 # PlanIT by Harsh Khatri ([@Harsh02709](https://github.com/Harsh02709))
 
-**From idea to execution.**
+**From idea to execution.** [Try the interactive demo](https://harsh02709.github.io/PlanIT/).
 
 Plan-IT helps a team turn a list or CSV into assigned work. Team members can see what is waiting on them, share evidence, and get a decision before the next task starts. A local demo and a Google sign-in workspace use the same project views.
 
@@ -53,7 +53,7 @@ flowchart LR
 | `npm run test:firebase`              | Start disposable emulators, verify rules, and test two browser sessions |
 | `npm run verify:all`                 | Run both suites with emulator ports 8086 and 9099 free                  |
 
-Install Chromium with `npx playwright install chromium` if a compatible system version is unavailable. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to select another local Chromium. Run `npm run setup:rules` to install the separate Firebase CLI and test SDK before running emulator checks. The emulator suite uses Java 25. Its first run needs access to Google's emulator downloads. Browser automation uses only the local demo and disposable emulator identities.
+Install Chromium with `npx playwright install chromium` if a compatible system version is unavailable. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to select another local Chromium. Run `npm run setup:rules` to install the separate Firebase CLI and test SDK before running emulator checks. The pinned emulator suite supports Java 21. Its first run needs access to Google's emulator downloads. Browser automation uses only the local demo and disposable emulator identities.
 
 ## Guides
 

@@ -1,4 +1,5 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
+import { liveEnabled } from './availability'
 import { lazy, Suspense, useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   ArrowRight,
@@ -792,9 +793,11 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
           <div className="stack">
             <h3>{w.name}</h3>
             <p>{demo ? 'Demo workspace on this device' : 'Live workspace'}</p>
-            <button className="primary" onClick={session.switchWorkspace}>
-              {demo ? 'Sign in to a live workspace' : 'Choose a workspace'}
-            </button>
+            {liveEnabled && (
+              <button className="primary" onClick={session.switchWorkspace}>
+                {demo ? 'Sign in to a live workspace' : 'Choose a workspace'}
+              </button>
+            )}
             {demo && (
               <button className="ghost" onClick={session.signOut}>
                 <ArrowLeft />
