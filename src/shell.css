@@ -1,3 +1,4 @@
+/* PlanIT by Harsh Khatri (@Harsh02709) */
 .shell {
   height: 100dvh;
   display: grid;
@@ -293,7 +294,7 @@
   bottom: 26px;
   left: 50%;
   transform: translateX(-50%);
-  background: #192e34;
+  background: #142449;
   color: #fff;
   border-radius: 10px;
   padding: 12px 20px;
@@ -518,7 +519,7 @@ progress::-webkit-progress-value {
 .stat:hover,
 .project-grid article:hover {
   border-color: color-mix(in srgb, var(--accent), var(--line) 50%);
-  box-shadow: 0 4px 10px #253b330a;
+  box-shadow: 0 4px 10px #1e3a8e12;
 }
 .no-cards {
   margin: 20px auto;
@@ -661,7 +662,7 @@ progress::-webkit-progress-value {
     position: fixed;
     inset: 0;
     z-index: 11;
-    background: #08262773;
+    background: #09153685;
   }
   .nav-toggle {
     display: flex;

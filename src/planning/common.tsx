@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import type { Task } from '../model'
 
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })

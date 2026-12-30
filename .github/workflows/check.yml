@@ -1,3 +1,4 @@
+# PlanIT by Harsh Khatri (@Harsh02709)
 name: Test and package Plan-IT
 on:
   push:
@@ -27,6 +28,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - run: npm ci --ignore-scripts
+      - run: npm run setup:rules
       - run: npx playwright install --with-deps chromium
       - run: npm run verify:all
         env:

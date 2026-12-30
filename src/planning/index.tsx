@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { Context, Task } from '../model'

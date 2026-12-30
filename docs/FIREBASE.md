@@ -4,22 +4,26 @@ Plan-IT uses the modular Firebase Web SDK for Google sign-in and Firestore. The 
 
 ## Owner setup for planit-027
 
+The Firebase CLI alias `planit` refers to `planit-027`. Commands below use explicit project IDs. Browser builds read Vite variables independently. Use `npm run check:firebase -- planit-027` to verify the local web configuration and initialize both SDK clients without contacting the backend.
+
 1. In Firebase Console, check that **planit-027** is on Spark. Under Project settings → General → Your apps, register a Web app if necessary. Copy its public settings into a local, ignored `.env.local` using `.env.example` for field names. The required fields are `apiKey`, `authDomain`, `projectId` and `appId`. All `VITE_` values are public at build time.
 2. Enable Google under Authentication → Sign-in method. Choose the project support email. Under Settings → Authorized domains, add `harsh02709.github.io` for Pages, without a protocol or repository path. Add localhost only if testing actual Google sign-in locally.
 3. Create the default Cloud Firestore database in production mode, carefully selecting the region. Keep access denied until rules are ready. Confirm the intended database does not host another application. Publishing these rules replaces its entire ruleset.
 4. Sign in to the Firebase CLI locally as the project owner. Review existing indexes first. The current queries need automatic single-field indexes only. Run the local emulator suite before publishing.
 
 ```sh
-npm ci
-npx firebase emulators:exec --project demo-planit --only firestore,auth "node --test tests/rules/*.test.mjs"
-npx firebase login
-npx firebase projects:list
-npx firebase deploy --only firestore:rules,firestore:indexes --project planit-027
+npm ci --ignore-scripts
+npm run check:firebase -- planit-027
+npm run setup:rules
+tests/rules/node_modules/.bin/firebase emulators:exec --project demo-planit --only firestore,auth "node --test tests/rules/*.test.mjs"
+tests/rules/node_modules/.bin/firebase login
+tests/rules/node_modules/.bin/firebase projects:list
+tests/rules/node_modules/.bin/firebase deploy --only firestore:rules,firestore:indexes --project planit-027
 ```
 
 Alternatively, select **planit-027** in Firebase Console → Firestore Database → Rules, save a copy of the previous rules, then paste the contents of `firestore.rules` and publish. Do not switch to test mode. Do not remove indexes belonging to another application. For rollback, restore the previous reviewed rules and matching web build. Publishing Pages only deploys static files. It never publishes these Firebase rules.
 
-For local multi-user testing, start `npx firebase emulators:start --only firestore,auth --project demo-planit` and run `VITE_USE_EMULATORS=true npm run dev` in another terminal. Use separate browser profiles, distinct fictional test names and the local URL shown by Vite. This mode uses **demo-planit** and loopback ports 9099 and 8086. Omit the emulator setting for real builds. Only real Google accounts can pass production sign-in. If a popup fails, allow pop-ups on this site and use a regular browser window. Account recovery happens at Google.
+For local multi-user testing, start `tests/rules/node_modules/.bin/firebase emulators:start --only firestore,auth --project demo-planit` and run `VITE_USE_EMULATORS=true npm run dev` in another terminal. Use separate browser profiles, distinct fictional test names and the local URL shown by Vite. This mode uses **demo-planit** and loopback ports 9099 and 8086. Omit the emulator setting for real builds. Only real Google accounts can pass production sign-in. If a popup fails, allow pop-ups on this site and use a regular browser window. Account recovery happens at Google.
 
 ## How access works
 
@@ -34,7 +38,11 @@ For local multi-user testing, start `npx firebase emulators:start --only firesto
 
 All other paths and physical deletes are denied. Workspace permissions are resolved per request. A project role cannot set workspace privileges. Removed people lose access immediately at the rules boundary. The application requires reassignment and project removal before revoking workspace membership. A retained profile prevents a revoked account from silently rejoining under stale project roles. Reinstatement currently requires owner maintenance.
 
-An invite URL holds two cryptographically random UUIDs in the fragment. Only a SHA-256 digest is stored as the document ID. Share links privately. A link issued in the app expires in 48 hours. The rules cap expiry at seven days and use server time for redemption. There is no public directory. Claiming a grant uses a transaction over the invite, workspace member list and profile. The URL fragment is replaced after acceptance. Invitees start without access to existing projects. Use **Project access** to add them and nominate a leader. A solo worker can switch review off when creating a task. For a task already requiring review, add another leader or ask a workspace admin.
+An invite URL holds two cryptographically random UUIDs in the fragment. Only a SHA-256 digest is stored as the document ID. Share links privately. A link issued in the app expires in 48 hours. The rules cap expiry at seven days and use server time for redemption. There is no public directory.
+
+The app checks the invitation on the server, then updates the invitation, workspace member list and member profile in one atomic batch. Firestore rules recheck the invitation when the batch commits. If the invitation has expired, been revoked or already been claimed, the entire batch fails.
+
+The URL fragment is replaced after acceptance. Invitees start without access to existing projects. Use **Project access** to add them and nominate a leader. A solo worker can switch review off when creating a task. For a task already requiring review, add another leader or ask a workspace admin.
 
 ## Writes, costs and limits
 

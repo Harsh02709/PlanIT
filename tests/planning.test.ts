@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { describe, expect, it } from 'vitest'
 import { newTask, type Person, type Project, type Task } from '../src/model'
 import { addDates, cyclePath, localDate, recommend, schedule, workweek } from '../src/planning/schedule'

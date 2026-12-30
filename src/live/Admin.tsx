@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useEffect, useState } from 'react'
 import { Check, Copy, Link2, UserRoundCog } from 'lucide-react'
 import { limits } from '../model'

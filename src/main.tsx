@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './base.css'
@@ -123,6 +124,7 @@ function App() {
   }
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1429' : '#3056db')
   }, [dark])
   const mode = hash.split('/')[1]
   return (

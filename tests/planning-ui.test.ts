@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 // @vitest-environment jsdom
 import { createElement } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'

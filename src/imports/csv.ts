@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import Papa from 'papaparse'
 import { limits, type Person, type Task } from '../model'
 
@@ -12,7 +13,6 @@ export const columns = [
   'category',
 ] as const
 export type Fields = Record<(typeof columns)[number], string>
-export type Aliases = Record<string, string>
 export interface Draft extends Fields {
   row: number
   assignee: string
@@ -68,12 +68,12 @@ export function parseCSV(text: string): Fields[] {
   })
 }
 
-export function matchRows(rows: Fields[], people: Person[], aliases: Aliases = {}): Draft[] {
+export function matchRows(rows: Fields[], people: Person[]): Draft[] {
   return rows.map((fields, i) => {
     const name = key(fields.assigned_to)
     const matches = name
       ? people.filter((person) =>
-          [key(person.name), key(person.name).split(' ')[0], key(aliases[person.id] || '')].includes(name),
+          [key(person.name), key(person.name).split(' ')[0]].includes(name),
         )
       : []
     const issue =

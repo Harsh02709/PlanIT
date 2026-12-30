@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useRef, useState, type FormEvent } from 'react'
 import {
   Activity,

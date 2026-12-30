@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -55,16 +56,16 @@ export function GoogleMark() {
 export function Cover({ variant = 0 }: { variant?: number }) {
   return variant === 0 ? (
     <svg className="art" viewBox="0 0 240 106" aria-hidden="true">
-      <rect width="240" height="106" fill="#c7e4ef" />
-      <circle cx="167" cy="37" r="21" fill="#fff2ba" />
+      <rect width="240" height="106" fill="#c6dcff" />
+      <circle cx="167" cy="37" r="21" fill="#ffcc8d" />
       <path d="M23 28q6-9 14-4q8-17 22 1q9-3 13 3M101 41q4-6 10-4q7-13 17 0q6-1 9 4" fill="white" />
-      <path fill="#89c7c1" d="M0 65Q46 21 110 64T240 45V110H0" />
-      <path fill="#3e9992" d="M0 78Q53 92 120 59T240 64V110H0" />
-      <path fill="#12605e" d="M0 54Q35 51 89 84T240 62V110H0" />
-      <path fill="#0d464a" d="M0 69Q70 119 158 80T240 75V110H0" />
+      <path fill="#93aee9" d="M0 65Q46 21 110 64T240 45V110H0" />
+      <path fill="#5679cc" d="M0 78Q53 92 120 59T240 64V110H0" />
+      <path fill="#2e4e99" d="M0 54Q35 51 89 84T240 62V110H0" />
+      <path fill="#182f62" d="M0 69Q70 119 158 80T240 75V110H0" />
       <path
         d="M201 56l-8 17h5l-10 16h25l-10-16h5zm15-13l-9 23h5l-10 21h29l-10-21h5zM25 55l-6 13h4l-8 15h20l-8-15h4Z"
-        fill="#093e40"
+        fill="#11274f"
       />
     </svg>
   ) : (
@@ -258,26 +259,6 @@ export default function Landing({ dark, toggle }: { dark: boolean; toggle: () =>
       </header>
       <main>
         <div className="mast">
-          <svg className="flight" viewBox="0 0 300 212" fill="none" aria-hidden="true">
-            <path
-              d="M-19 177C131 207 157 79 88 112C11 151 135 230 212 86"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeDasharray="6 7"
-              strokeLinecap="round"
-            />
-            <g
-              transform="rotate(-13 220 58)"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M169 39L259 22 216 91 201 62Z" fill="var(--surface)" />
-              <path d="M201 62L259 22 210 70 197 87Z" fill="#a9dfcc" />
-              <path d="M197 87L211 76" />
-            </g>
-          </svg>
           <h1>
             From idea to{' '}
             <span>

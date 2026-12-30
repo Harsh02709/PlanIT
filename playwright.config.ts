@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { existsSync } from 'node:fs'
 import { defineConfig } from '@playwright/test'
 

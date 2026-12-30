@@ -1,5 +1,6 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useEffect, useState, type ReactNode } from 'react'
-import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
+import { onAuthStateChanged, signOut, type User } from '@firebase/auth'
 import { ArrowLeft, ArrowRight, Building2, LogOut } from 'lucide-react'
 import { Logo } from '../ui'
 import { limits, type Person, type Post, type Project, type Task, type Workspace } from '../model'

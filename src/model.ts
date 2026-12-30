@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 export type Role = 'Owner' | 'Admin' | 'Leader' | 'Member'
 export type Status = 'To Do' | 'In Progress' | 'In Review' | 'Done'
 export type Priority = 'Low' | 'Medium' | 'High' | 'Critical'

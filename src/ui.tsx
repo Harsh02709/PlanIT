@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useEffect, useRef, type ReactNode } from 'react'
 import {
   X,
@@ -105,10 +106,10 @@ export const timestamp = (n: number) =>
     minute: '2-digit',
   })
 export const stages = {
-  'To Do': { Icon: Circle, color: '#79879d', tint: '#f2f4f7' },
-  'In Progress': { Icon: CircleDot, color: '#3982db', tint: '#edf5ff' },
-  'In Review': { Icon: CircleDashed, color: '#ac69da', tint: '#f6effd' },
-  Done: { Icon: CircleCheck, color: '#149477', tint: '#eaf8f1' },
+  'To Do': { Icon: Circle, color: 'var(--todo)' },
+  'In Progress': { Icon: CircleDot, color: 'var(--progress)' },
+  'In Review': { Icon: CircleDashed, color: 'var(--review)' },
+  Done: { Icon: CircleCheck, color: 'var(--done)' },
 }
 export function Stage({ status }: { status: Status }) {
   const { Icon, color } = stages[status]

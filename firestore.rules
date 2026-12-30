@@ -1,3 +1,15 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
+// Invitations use the token digest as ID. Their workspace, name, creation
+// and expiry timestamps are fixed. Only claimedBy and revoked can change.
+// Workspaces have a name, one owner, member and admin UID lists, an optional
+// successor (nextOwner or the empty string) and a creation timestamp.
+// Members use the authenticated UID as ID. Visible profiles contain a name,
+// title, skills, hours, time zone and color. Join time and invitation are fixed.
+// Projects belong to a workspace and contain its roster subset, leaders,
+// dated plan, review policy, revision and optional board, sprints and builds.
+// Tasks belong to a project and carry assignment, workflow, dependencies,
+// version, checklist, comments and submissions. Posts are append-only.
+// See docs/FIREBASE.md for field limits, access and data retention.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -42,7 +54,9 @@ service cloud.firestore {
 
     match /workspaces/{w} {
       function validWorkspace(d) {
-        return d.memberIds is list && d.memberIds.size() <= 25
+        return d.keys().hasOnly(['name','owner','admins','memberIds','nextOwner','createdAt'])
+          && named(d.name,80) && d.owner is string && d.nextOwner is string && d.createdAt is timestamp
+          && d.memberIds is list && d.memberIds.size() <= 25
           && d.memberIds.toSet().size() == d.memberIds.size()
           && d.admins is list && d.memberIds.hasAll(d.admins) && d.owner in d.memberIds
           && !(d.owner in d.admins) && (d.nextOwner == '' || d.nextOwner in d.memberIds);
@@ -58,11 +72,11 @@ service cloud.firestore {
             && validClaim(w,getAfter(person(w,uid())).data.invitation));
       }
       allow read: if signed() && uid() in resource.data.memberIds;
-      allow create: if signed() && request.resource.data.keys().hasOnly(['name','owner','admins','memberIds','nextOwner','createdAt'])
-        && named(request.resource.data.name,80) && request.resource.data.createdAt == request.time
+      allow create: if signed() && validWorkspace(request.resource.data)
+        && request.resource.data.createdAt == request.time
         && request.resource.data.owner == uid() && request.resource.data.admins == []
         && request.resource.data.nextOwner == '' && request.resource.data.memberIds == [uid()]
-        && existsAfter(person(w,uid()));
+        && getAfter(person(w,uid())).data.id == uid();
       allow update: if signed() && validWorkspace(request.resource.data)
         && manageWorkspace(request.resource.data,resource.data);
 

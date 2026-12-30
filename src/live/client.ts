@@ -1,4 +1,5 @@
-import { initializeApp } from 'firebase/app'
+// PlanIT by Harsh Khatri (@Harsh02709)
+import { initializeApp } from '@firebase/app'
 import {
   browserLocalPersistence,
   browserSessionPersistence,
@@ -8,12 +9,12 @@ import {
   setPersistence,
   signInWithCredential,
   signInWithPopup,
-} from 'firebase/auth'
-import { connectFirestoreEmulator, getFirestore, type Firestore, type Timestamp } from 'firebase/firestore'
+} from '@firebase/auth'
+import { connectFirestoreEmulator, getFirestore, type Firestore, type Timestamp } from '@firebase/firestore'
 import type { Person, Project, Workspace } from '../model'
 
 const env = import.meta.env
-export const emulated = env.VITE_USE_EMULATORS === 'true'
+export const emulated = env.DEV && env.VITE_USE_EMULATORS === 'true'
 const options = emulated
   ? {
       apiKey: 'demo-planit',
@@ -73,7 +74,6 @@ export async function googleLogin(auth: Client['auth'], testName: string) {
     return signInWithCredential(auth, credential)
   }
   const provider = new GoogleAuthProvider()
-  provider.setCustomParameters({ prompt: 'select_account' })
   return signInWithPopup(auth, provider)
 }
 export type Client = Awaited<ReturnType<typeof client>>

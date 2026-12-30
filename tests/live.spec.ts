@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { expect, test, type Page } from '@playwright/test'
 
 const task = 'Design the splash page'

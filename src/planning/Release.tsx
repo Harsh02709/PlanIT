@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useState, type FormEvent } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { safeUrl, type Context, type Project } from '../model'

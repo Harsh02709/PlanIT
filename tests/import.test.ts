@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { seed } from '../src/demo'
@@ -5,7 +6,6 @@ import { type Task, waiting } from '../src/model'
 import { applyLocal, prepareChanges } from '../src/workflow'
 import { columns, matchRows, parseCSV, parseLines, readCSVFile, toCSV, unsafeCell } from '../src/imports/csv'
 import { prepareImport } from '../src/imports/prepare'
-import { aliases, buildPrompt, initialBrief } from '../src/imports/prompt'
 
 const sample = readFileSync('public/Plan-IT-Sample.csv', 'utf8')
 const blank = readFileSync('public/Plan-IT-Blank.csv', 'utf8')
@@ -136,24 +136,5 @@ describe('Import preview and atomic submission', () => {
     const withTasks = (n: number) => ({ ...target, workspace: { ...workspace, tasks: tasksAt(n) } })
     expect(prepareImport(drafts, withTasks(300), settings).errorCount).toBe(0)
     expect(prepareImport(drafts, withTasks(301), settings).errorCount).toBeGreaterThan(0)
-  })
-})
-
-describe('Planning instructions', () => {
-  const brief = { ...initialBrief(project, people), goal: 'Ship a site', scope: 'Home and contact' }
-  it('uses aliases by default, maps returned aliases and supports explicit names', () => {
-    const text = buildPrompt(brief, people)
-    expect(text).toContain(columns.join(','))
-    expect(text).toContain('Member01')
-    expect(text).not.toContain(people[0].name)
-    expect(buildPrompt({ ...brief, useNames: true }, people)).toContain(people[0].name)
-    expect(matchRows([{ ...rows[0], assigned_to: 'Member01' }], people, aliases(brief))[0].assignee).toBe(
-      people[0].id,
-    )
-  })
-  it('blocks sensitive fields before rendering instructions', () => {
-    for (const scope of ['user@example.test', '#/invite/abc', 'https://example.test', 'api_key=abc']) {
-      expect(() => buildPrompt({ ...brief, scope }, people)).toThrow(/credentials/)
-    }
   })
 })

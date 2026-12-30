@@ -1,3 +1,4 @@
+/* PlanIT by Harsh Khatri (@Harsh02709) */
 @font-face {
   font-family: 'DM Sans';
   font-weight: 100 1000;
@@ -15,30 +16,43 @@
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  --bg: #f8f9f7;
+  --bg: #f7f9fd;
   --surface: #fff;
-  --line: #e3e7e5;
-  --text: #182b30;
-  --muted: #627078;
-  --accent: #087b68;
-  --accent-text: #087761;
-  --soft: #e5f5f0;
-  --sub: #f3f6f5;
-  --danger: #b73932;
-  --shadow: 0 2px 4px #14291d07, 0 1px 2px #152c2506;
+  --line: #dfe5f0;
+  --text: #132344;
+  --muted: #53627d;
+  --accent: #3056db;
+  --accent-text: #2549c7;
+  --accent-hover: #2041b9;
+  --soft: #e7eeff;
+  --sub: #f0f4fb;
+  --danger: #b53438;
+  --shadow: 0 2px 5px #21387009, 0 1px 2px #21387008;
+  --scene: url('/ridges.webp');
+  --todo: #647493;
+  --progress: #3056db;
+  --review: #8650cb;
+  --done: #078461;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --bg: #11191d;
-  --surface: #192428;
-  --text: #eff8f7;
-  --line: #314148;
-  --muted: #a7bbbe;
-  --accent: #087b68;
-  --accent-text: #62ddc6;
-  --soft: #153e38;
-  --sub: #212e33;
-  --danger: #ff968b;
+  --bg: #0c1429;
+  --surface: #151f38;
+  --line: #2b3a58;
+  --text: #f3f6ff;
+  --muted: #afbdd9;
+  --accent: #3d5fde;
+  --accent-text: #a6c0ff;
+  --accent-hover: #3150c4;
+  --soft: #233868;
+  --sub: #1e2b48;
+  --danger: #ff9f9d;
+  --shadow: 0 2px 4px #02081829;
+  --scene: url('/ridges-night.webp');
+  --todo: #a0b3d0;
+  --progress: #82a7ff;
+  --review: #d3a0ff;
+  --done: #59dbb7;
   color-scheme: dark;
 }
 * {
@@ -173,7 +187,7 @@ textarea {
   color: var(--muted);
 }
 :focus-visible {
-  outline: 3px solid #21a895;
+  outline: 3px solid var(--accent-text);
   outline-offset: 3px;
 }
 .primary,
@@ -199,9 +213,9 @@ textarea {
   background: var(--accent);
   color: white;
   box-shadow:
-    0 2px 4px #045c4920,
+    0 2px 4px #173bac26,
     inset 0 1px 1px #ffffff29;
-  border-color: #05665499;
+  border-color: #15359a4a;
 }
 .secondary {
   background: var(--surface);
@@ -215,7 +229,7 @@ textarea {
   font-size: 13px;
 }
 .primary:hover:not(:disabled) {
-  background: #056454;
+  background: var(--accent-hover);
   text-decoration: none;
 }
 .secondary:hover:not(:disabled),
@@ -296,7 +310,7 @@ textarea {
   flex: none;
 }
 .avatar[style*='background-color'] {
-  color: #253442;
+  color: #1d2d4f;
 }
 .faces {
   display: flex;
@@ -341,14 +355,14 @@ dialog {
   max-width: calc(100vw - 28px);
   width: 510px;
   border-radius: 18px;
-  box-shadow: 0 20px 100px #091e2e35;
+  box-shadow: 0 20px 100px #09163540;
   overscroll-behavior: contain;
 }
 dialog.wide {
   width: 720px;
 }
 dialog::backdrop {
-  background: #08191e65;
+  background: #07183e73;
   backdrop-filter: blur(3px);
 }
 .dialog-title {
@@ -410,8 +424,8 @@ dialog::backdrop {
 .tag {
   padding: 3px 8px;
   border-radius: 5px;
-  background: #e7f5f1;
-  color: #0a705d;
+  background: var(--soft);
+  color: var(--accent-text);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -420,15 +434,14 @@ dialog::backdrop {
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.tone0,
-.tone1 {
+.tone0 {
   background: #f1e8fc;
   color: #7b41b3;
 }
 .tone1,
 .tone4 {
   background: #ffeadc;
-  color: #a74e13;
+  color: #924008;
 }
 .tone2 {
   background: #d9f5eb;
@@ -441,7 +454,7 @@ dialog::backdrop {
 }
 .tone6 {
   background: #e3eeff;
-  color: #245fb5;
+  color: #224faa;
 }
 .priority {
   display: inline-flex;
@@ -478,19 +491,48 @@ dialog::backdrop {
   height: 14px;
 }
 .col-0 {
-  --tint: #f1f3f5;
+  --tint: #eef1f7;
 }
 .col-1 {
-  --tint: #edf4fc;
+  --tint: #e8efff;
 }
 .col-2 {
-  --tint: #f5f0fc;
+  --tint: #f2ecff;
 }
 .col-3 {
-  --tint: #eaf7f1;
+  --tint: #e4f6f0;
 }
-[data-theme='dark'] :is(.col-0, .col-1, .col-2, .col-3) {
-  --tint: var(--sub);
+[data-theme='dark'] .col-0 {
+  --tint: #1c2941;
+}
+[data-theme='dark'] .col-1 {
+  --tint: #1c3057;
+}
+[data-theme='dark'] .col-2 {
+  --tint: #30274e;
+}
+[data-theme='dark'] .col-3 {
+  --tint: #13363d;
+}
+[data-theme='dark'] .tone0 {
+  background: #382c57;
+  color: #d9b9ff;
+}
+[data-theme='dark'] :is(.tone1, .tone4) {
+  background: #482f2a;
+  color: #ffc18e;
+}
+[data-theme='dark'] .tone2 {
+  background: #133e39;
+  color: #86e6ca;
+}
+[data-theme='dark'] :is(.tone3, .tone5) {
+  background: #492644;
+  color: #ffb9e0;
+}
+[data-theme='dark'] .tone6 {
+  background: #203864;
+  color: #a8ccff;
 }
 @media (max-width: 560px) {
   .form-grid {

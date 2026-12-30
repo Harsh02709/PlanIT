@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { priorities, type Person, type Project, type Task } from '../model'
 
 type Node = Pick<Task, 'id' | 'depends'>

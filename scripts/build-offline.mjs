@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 
@@ -11,6 +12,8 @@ const shell = [
   'app-192.png',
   'app-512.png',
   'mark.svg',
+  'ridges.webp',
+  'ridges-night.webp',
   'Plan-IT-Blank.csv',
   'Plan-IT-Sample.csv',
   ...assets,

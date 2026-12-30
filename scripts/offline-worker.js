@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 // The build supplies a closed list of static demo resources. Never cache runtime requests.
 const scope = self.registration.scope
 const prefix = 'plan-it-static-' + scope + ':'

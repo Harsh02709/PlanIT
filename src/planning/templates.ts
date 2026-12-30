@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { newTask, type Person, type Project, type Task } from '../model'
 import { schedule } from './schedule'
 

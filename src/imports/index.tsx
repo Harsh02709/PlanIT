@@ -1,10 +1,10 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useState, type DragEvent } from 'react'
 import {
   ArrowRight,
   CheckCircle2,
   Download,
   FileSpreadsheet,
-  FileText,
   ListPlus,
   Plus,
   Upload,
@@ -12,8 +12,7 @@ import {
 import type { Context, Task } from '../model'
 import { localDate } from '../planning/schedule'
 import { type Draft, exportCSV, matchRows, parseCSV, parseLines, readCSVFile } from './csv'
-import { aliases, initialBrief } from './prompt'
-import { CopyText, PromptEditor } from './PromptEditor'
+import { CopyText } from './CopyText'
 import { Preview } from './Preview'
 import './imports.css'
 
@@ -23,7 +22,6 @@ const sample = base + 'Plan-IT-Sample.csv'
 const choices = [
   { id: 'paste', icon: ListPlus, label: 'Create manually', help: 'Add one task or paste a list.' },
   { id: 'csv', icon: FileSpreadsheet, label: 'Import CSV', help: 'Map people and check rows.' },
-  { id: 'prompt', icon: FileText, label: 'Plan with a prompt', help: 'Copy a brief and bring back CSV.' },
 ] as const
 type Mode = (typeof choices)[number]['id']
 type Props = Context & { initialMode?: Mode }
@@ -34,8 +32,6 @@ export default function ImportPlan(context: Props) {
   const projects = workspace.projects.filter((p) => !p.archived)
   const existing = workspace.tasks.filter((t) => t.projectId === project.id)
   const [mode, setMode] = useState<Mode>(initialMode)
-  const [brief, setBrief] = useState(() => initialBrief(project, members))
-  const [usePrompt, setUsePrompt] = useState(false)
   const [drafts, setDrafts] = useState<Draft[]>()
   const [success, setSuccess] = useState<Task[]>()
   const [titles, setTitles] = useState('')
@@ -46,8 +42,7 @@ export default function ImportPlan(context: Props) {
   const canWrite = context.canManage && !project.archived
   const owner = context.me.role === 'Owner' || context.me.role === 'Admin'
   const now = localDate(project.zone)
-  const firstDay = project.start > now ? project.start : now
-  const start = usePrompt && mode === 'csv' && brief.start ? brief.start : firstDay
+  const start = project.start > now ? project.start : now
 
   function switchMode(next: Mode) {
     setError('')
@@ -70,7 +65,7 @@ export default function ImportPlan(context: Props) {
         } else {
           text = source === 'text' ? csv : await readCSVFile(source)
         }
-        setDrafts(matchRows(parseCSV(text), members, usePrompt ? aliases(brief) : {}))
+        setDrafts(matchRows(parseCSV(text), members))
       }
       setCsv('')
       setTitles('')
@@ -221,12 +216,6 @@ export default function ImportPlan(context: Props) {
                       <h2>Import CSV</h2>
                       <p>Preview and edit rows before saving. Only confirmed tasks are stored.</p>
                     </div>
-                    {usePrompt && (
-                      <label className="import-checkbox">
-                        <input type="checkbox" checked={usePrompt} onChange={() => setUsePrompt(false)} />{' '}
-                        Match the aliases and start date from my prompt
-                      </label>
-                    )}
                     <label
                       className={'import-drop' + (dragging ? ' import-dragging' : '')}
                       onDragOver={(event) => {
@@ -262,7 +251,7 @@ export default function ImportPlan(context: Props) {
                         Download sample CSV
                       </a>
                     </div>
-                    <details className="import-details" open={usePrompt || undefined}>
+                    <details className="import-details">
                       <summary>Paste CSV text instead</summary>
                       <label>
                         Raw CSV including the header
@@ -300,7 +289,6 @@ export default function ImportPlan(context: Props) {
                       <details className="import-details">
                         <summary>Share sample instructions</summary>
                         <CopyText
-                          short
                           label="Copy sample instructions"
                           value={
                             'Open Import & Plan in a blank project. Choose Import CSV, preview the sample, check the five assignees and confirm the import. Sample CSV — ' +
@@ -310,17 +298,6 @@ export default function ImportPlan(context: Props) {
                       </details>
                     </div>
                   </>
-                )}
-                {mode === 'prompt' && (
-                  <PromptEditor
-                    value={brief}
-                    people={members}
-                    onChange={setBrief}
-                    onReturn={() => {
-                      setUsePrompt(true)
-                      switchMode('csv')
-                    }}
-                  />
                 )}
                 {error && (
                   <div role="alert" className="import-error">

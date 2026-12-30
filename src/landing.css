@@ -1,5 +1,6 @@
+/* PlanIT by Harsh Khatri (@Harsh02709) */
 .landing {
-  --paper: #fafbf8;
+  --paper: #f9fbff;
   background: var(--paper);
   min-height: 100vh;
   overflow: hidden;
@@ -46,26 +47,37 @@
   isolation: isolate;
   position: relative;
 }
-.landing main:before,
-.landing main:after {
+.mast:before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1000px;
+  inset: 0 0 auto;
+  height: clamp(630px, 49vw, 850px);
+  background: var(--scene) center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 19%, black 77%, transparent);
   pointer-events: none;
   z-index: -1;
 }
-.landing main:before {
-  background: linear-gradient(transparent 15%, color-mix(in srgb, #43c7a1 11%, transparent) 68%, transparent);
+[data-theme='dark'] .mast :is(p, .creator) {
+  color: #f0f4ff;
+  text-shadow: 0 1px 5px #09153066;
 }
-.landing main:after {
-  background-image:
-    linear-gradient(to right, #61948b19 1px, transparent 1px),
-    linear-gradient(to bottom, #61948b19 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: linear-gradient(transparent 15%, black 57%, transparent);
+[data-theme='dark'] .mast h1 span {
+  color: #accaff;
+}
+@media (min-width: 761px) and (max-width: 1290px) {
+  .mast:before {
+    top: calc(275px - 21.3vw);
+    height: 49vw;
+  }
+}
+@media (max-width: 760px) {
+  .mast:before {
+    top: calc(100% - 211px);
+    height: 371px;
+    background-size: 760px 100%;
+    background-position: 75% bottom;
+    mask-image: linear-gradient(transparent, black 24%, black 74%, transparent);
+  }
 }
 .mast {
   position: relative;
@@ -89,14 +101,14 @@
   width: 97%;
   height: 19%;
   top: 99%;
-  color: #38b398;
+  color: #ff995e;
 }
 .mast p {
   margin: 29px auto 26px;
   font-size: clamp(16px, 1.39vw, 21px);
   line-height: 1.53;
   letter-spacing: -0.012em;
-  color: var(--muted);
+  color: #2e405e;
 }
 .hero-actions {
   justify-content: center;
@@ -112,38 +124,32 @@
 .hero-actions .primary {
   padding: 12px 26px;
   box-shadow:
-    0 4px 9px #006f581c,
+    0 4px 9px #1e3dc13b,
     inset 0 2px 1px #ffffff26;
 }
 .hero-actions .secondary {
   border-color: color-mix(in srgb, var(--text) 7%, var(--line));
 }
 .creator {
-  font-weight: 500;
-  color: var(--muted);
+  color: #213352;
+  font-weight: 600;
   font-size: 13px;
   margin-top: 16px;
-}
-.flight {
-  position: absolute;
-  width: clamp(170px, 20vw, 355px);
-  top: 32%;
-  left: max(-36px, 50% - 730px);
-  color: var(--accent-text);
+  letter-spacing: 0.01em;
 }
 .preview-wrap {
   display: block;
   margin: auto;
   width: min(1160px, 91vw);
   padding: 8px;
-  background: color-mix(in srgb, var(--surface) 54%, #b9ddcf44);
-  border: 1px solid color-mix(in srgb, var(--line), #509180 25%);
+  background: color-mix(in srgb, var(--surface) 54%, #b1caff61);
+  border: 1px solid color-mix(in srgb, var(--line), #738fdb 25%);
   border-radius: 26px;
   box-shadow:
-    0 26px 60px -15px #13473920,
-    0 5px 14px #1953470c;
+    0 26px 60px -15px #17317329,
+    0 5px 14px #13295918;
   color: var(--text);
-  transition: transform 0.25s;
+  transition: transform 0.25s ease;
 }
 .preview-wrap:hover {
   transform: translateY(-3px);
@@ -197,8 +203,8 @@
   border-radius: 6px;
   width: 24px;
   height: 24px;
-  background: #d6eee7;
-  color: #076054;
+  background: var(--soft);
+  color: var(--accent-text);
 }
 .sample-side > span,
 .sample-tabs > * {
@@ -305,7 +311,7 @@
   color: var(--muted);
   width: 15px;
 }
-.sample-col small {
+.sample-col > .cluster > small {
   font-size: 11px;
   background: #8f9aaf22;
   color: var(--muted);
@@ -392,8 +398,7 @@
   }
 }
 @media (max-width: 980px) {
-  .sample-side,
-  .flight {
+  .sample-side {
     display: none;
   }
   .preview-app {
@@ -450,7 +455,7 @@
     border-radius: 12px;
   }
   .mast {
-    padding: 45px 14px 30px;
+    padding: 45px 14px 67px;
   }
   .mast h1 {
     font-size: clamp(44px, 9vw, 58px);

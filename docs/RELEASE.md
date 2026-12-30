@@ -10,7 +10,7 @@
 
 ## Rehearse, then publish
 
-Run `npm run verify:all` with disposable emulators. The rules suite clears the local `demo-planit` Firestore database. Never point it at an environment containing valuable data. The two-person browser test uses mock Google identities accepted only by the local emulator. For a manual production build rehearsal, use `npm run build` followed by `npm run preview` and open the printed URL ending in `/PlanIT/`.
+Run `npm run setup:rules`, then `npm run verify:all` with disposable emulators. The rules suite clears the local `demo-planit` Firestore database. Never point it at an environment containing valuable data. The two-person browser test uses mock Google identities accepted only by the local emulator. For a manual production build rehearsal, use `npm run build` followed by `npm run preview` and open the printed URL ending in `/PlanIT/`.
 
 Review and merge the tested code into the approved publishing branch. The included workflow assumes `main`. Pushes and pull requests run checks. Only manual dispatch on `main` with **Publish the tested build to GitHub Pages** selected runs the Pages deployment. Keep protection on that branch and restrict the GitHub Pages environment to approved releases. The deployment artifact contains only `dist`. Firebase security rules need a separate, authorized deployment. The [Firebase guide](FIREBASE.md) contains the CLI and Console procedures.
 

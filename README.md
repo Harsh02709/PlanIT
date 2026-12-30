@@ -1,6 +1,6 @@
-# Plan-IT
+# PlanIT by Harsh Khatri ([@Harsh02709](https://github.com/Harsh02709))
 
-**From idea to execution.** By Harsh Khatri
+**From idea to execution.**
 
 Plan-IT helps a team turn a list or CSV into assigned work. Team members can see what is waiting on them, share evidence, and get a decision before the next task starts. A local demo and a Google sign-in workspace use the same project views.
 
@@ -48,16 +48,17 @@ flowchart LR
 | `npm run typecheck` / `npm run lint` | TypeScript and lint checks                                              |
 | `npm run build` / `npm run preview`  | Build the site in `dist` and serve the result                           |
 | `npm run verify`                     | Lint, tests, production build, and Chromium demo flows                  |
+| `npm run check:firebase -- planit-027` | Verify public settings and SDK initialization locally without sending data |
 | `npm run emulators`                  | Start local Firebase Auth and Firestore for `demo-planit`               |
 | `npm run test:firebase`              | Start disposable emulators, verify rules, and test two browser sessions |
 | `npm run verify:all`                 | Run both suites with emulator ports 8086 and 9099 free                  |
 
-Install Chromium with `npx playwright install chromium` if a compatible system version is unavailable. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to select another local Chromium. The emulator suite uses Java 25. Its first run needs access to Google's emulator downloads. Browser automation uses only the local demo and disposable emulator identities.
+Install Chromium with `npx playwright install chromium` if a compatible system version is unavailable. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to select another local Chromium. Run `npm run setup:rules` to install the separate Firebase CLI and test SDK before running emulator checks. The emulator suite uses Java 25. Its first run needs access to Google's emulator downloads. Browser automation uses only the local demo and disposable emulator identities.
 
 ## Guides
 
 - [System design, trade-offs and five-minute walkthrough](docs/DESIGN.md)
-- [CSV format, preview, and prompt guide](docs/IMPORT.md)
+- [CSV format and preview guide](docs/IMPORT.md)
 - [Scheduling, capacity, sprints and releases](docs/PLANNING.md)
 - [Google sign-in, Firestore schema, permissions and maintenance](docs/FIREBASE.md)
 - [Deployment, backup and rollback](docs/RELEASE.md)

@@ -1,3 +1,4 @@
+/* PlanIT by Harsh Khatri (@Harsh02709) */
 .import-page {
   container-type: inline-size;
   min-width: 0;
@@ -31,10 +32,6 @@
   margin: 0;
   min-width: 0;
 }
-.import-page legend {
-  font-weight: 600;
-  margin-bottom: 8px;
-}
 .import-page label {
   display: grid;
   gap: 6px;
@@ -51,18 +48,6 @@
 .import-page textarea {
   resize: vertical;
   line-height: 1.55;
-}
-.import-page .import-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.import-page input[type='checkbox'] {
-  flex: none;
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  accent-color: var(--accent-text);
 }
 .import-page button {
   white-space: normal;
@@ -126,7 +111,7 @@
 }
 .import-choices {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .import-choices button {
@@ -202,16 +187,14 @@
   outline-offset: 2px;
   background: var(--soft);
 }
-.import-example,
-.import-team {
+.import-example {
   border-top: 1px solid var(--line);
   padding-top: 18px;
 }
 .import-example details,
 .import-details button,
 .import-copy,
-.import-copy .import-bar,
-.import-team .import-checkbox {
+.import-copy .import-bar {
   margin-top: 10px;
 }
 .import-copy textarea {
@@ -220,7 +203,6 @@
 }
 .import-fields,
 .import-bulk,
-.import-person,
 .import-core {
   display: grid;
   gap: 12px;
@@ -231,14 +213,6 @@
 }
 .import-wide {
   grid-column: 1 / -1;
-}
-.import-person {
-  grid-template-columns: 1.2fr 1fr 1fr 1.25fr 0.7fr;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.import-person .import-checkbox {
-  align-self: center;
 }
 .import-bulk {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -285,7 +259,7 @@
 .import-row details[open] {
   padding-bottom: 10px;
 }
-.import-page :is(.import-row, .import-bulk, .import-person) :is(input:not([type='checkbox']), select) {
+.import-page :is(.import-row, .import-bulk) :is(input, select) {
   padding: 8px;
   height: 38px;
   font-size: 13px;
@@ -315,8 +289,7 @@
   border-bottom: 1px solid var(--line);
 }
 @container (max-width: 840px) {
-  .import-bulk,
-  .import-person {
+  .import-bulk {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .import-core {
@@ -361,8 +334,7 @@
   .import-fields,
   .import-bulk,
   .import-core,
-  .import-metrics,
-  .import-person {
+  .import-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .import-core button {
@@ -370,8 +342,7 @@
     justify-self: end;
     min-height: 38px;
   }
-  .import-core .import-title,
-  .import-person .import-checkbox {
+  .import-core .import-title {
     grid-column: 1 / -1;
   }
   .import-core .import-num {
@@ -393,7 +364,7 @@
   .import-drop {
     padding-block: 24px;
   }
-  .import-page .import-body :is(input:not([type='checkbox'], [type='file']), select) {
+  .import-page .import-body :is(input:not([type='file']), select) {
     min-height: 42px;
     padding: 6px;
   }

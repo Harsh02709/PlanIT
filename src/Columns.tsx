@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useState } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { statuses, type Project, type Column, type Context } from './model'

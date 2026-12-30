@@ -1,10 +1,11 @@
+/* PlanIT by Harsh Khatri (@Harsh02709) */
 .live-gate {
   min-height: 100dvh;
   padding: clamp(18px, 6vw, 80px) 16px;
   display: grid;
   align-items: center;
   justify-items: center;
-  background: var(--bg);
+  background: var(--bg) var(--scene) center bottom / cover no-repeat;
   color: var(--text);
 }
 .live-card,
@@ -20,7 +21,7 @@
 }
 .live-card {
   width: min(440px, 100%);
-  box-shadow: 0 15px 60px #18234b0b;
+  box-shadow: 0 24px 72px #0f245240, 0 3px 12px #0f245218;
 }
 .live-card h1 {
   font-size: clamp(25px, 5vw, 32px);

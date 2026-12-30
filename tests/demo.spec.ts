@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
@@ -183,7 +184,9 @@ test('cached shell opens the demo, reports, and sample CSV offline', async ({ pa
       for (const req of await (await caches.open(key)).keys()) urls.push(req.url)
     return urls
   })
-  expect(files.some((url) => url.includes('Plan-IT-Sample.csv'))).toBe(true)
+  for (const asset of ['Plan-IT-Sample.csv', 'ridges.webp', 'ridges-night.webp']) {
+    expect(files.some((url) => url.endsWith('/' + asset)), asset).toBe(true)
+  }
   expect(
     files.every(
       (url) =>
@@ -200,6 +203,22 @@ test('cached shell opens the demo, reports, and sample CSV offline', async ({ pa
   await button(page, 'Preview sample').click()
   await expect(button(page, 'Confirm import')).toBeEnabled()
   await context.setOffline(false)
+})
+test('landing artwork follows theme selection, reloads and small screens', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.goto('./')
+  const scene = () => page.locator('.mast').evaluate((el) => getComputedStyle(el, '::before').backgroundImage)
+  await expect.poll(scene).toContain('/PlanIT/ridges.webp')
+  await button(page, 'Dark theme').click()
+  await expect.poll(scene).toContain('/PlanIT/ridges-night.webp')
+  await page.reload()
+  await expect(button(page, 'Light theme')).toBeVisible()
+  await expect.poll(scene).toContain('/PlanIT/ridges-night.webp')
+  await expect(page.getByRole('link', { name: 'Explore Demo' }).first()).toBeInViewport()
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(360)
+  await button(page, 'Light theme').click()
+  await expect.poll(scene).toContain('/PlanIT/ridges.webp')
 })
 test('live entry cannot silently enter the fictional workspace', async ({ page }) => {
   await page.route('**/*', (route) =>

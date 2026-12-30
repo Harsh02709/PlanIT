@@ -1,4 +1,5 @@
-import type { User } from 'firebase/auth'
+// PlanIT by Harsh Khatri (@Harsh02709)
+import type { User } from '@firebase/auth'
 import {
   arrayRemove,
   arrayUnion,
@@ -18,7 +19,7 @@ import {
   writeBatch,
   type Firestore,
   type Unsubscribe,
-} from 'firebase/firestore'
+} from '@firebase/firestore'
 import { limits, uid, type Project, type Task, type Post } from '../model'
 import {
   admin,
@@ -306,14 +307,15 @@ export async function preview(db: Firestore, token: string) {
 export async function claim(db: Firestore, user: User, token: string) {
   const key = await digest(token)
   const ref = inviteRef(db, key)
-  return runTransaction(db, async (tx) => {
-    const invitation = validInvite((await tx.get(ref)).data() as Invitation | undefined)
-    const space = spaceRef(db, invitation.wid)
-    tx.update(ref, { claimedBy: user.uid })
-    tx.set(doc(space, 'members', user.uid), profile(user, key))
-    tx.update(space, { memberIds: arrayUnion(user.uid) })
-    return space.id
-  })
+  const invitation = validInvite((await getDocFromServer(ref)).data() as Invitation | undefined)
+  const space = spaceRef(db, invitation.wid)
+  // Rules recheck expiry, revocation and single use when all three writes commit.
+  const batch = writeBatch(db)
+  batch.update(ref, { claimedBy: user.uid })
+  batch.set(doc(space, 'members', user.uid), profile(user, key))
+  batch.update(space, { memberIds: arrayUnion(user.uid) })
+  await batch.commit()
+  return space.id
 }
 export async function updateProfile(
   { db, space, me }: Actor,

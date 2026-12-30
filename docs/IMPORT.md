@@ -4,9 +4,6 @@ Open **Import & Plan**, select an active project you manage, then choose an entr
 
 - **Create manually** opens quick paste. Enter a title per line. Blank lines are skipped and duplicate titles are flagged. Choose **Preview** to edit individual rows or set the same assignee, priority and dates for everyone.
 - **Import CSV** takes a UTF-8 CSV file or raw CSV text. Drop the file, use **Choose file**, or paste the complete CSV including its header. **Download blank template** provides the header alone.
-- **Plan with a prompt** builds text for a planning tool of your choice. Enter the goal, scope, dates and available people. Edit aliases, roles, skills and hours. Check the text before copying. Avoid private or sensitive information. Names require explicit opt-in. If clipboard access fails, copy the selected text manually. Plan-IT never sends this prompt or calls an external generator.
-
-Choose **Bring back CSV** while the prompt remains open so the current aliases and start date can be matched. Paste the result or choose the returned CSV file. Reloading or leaving the page discards the alias map. The project calendar and hours per imported day control the actual forecast. Check them against the brief.
 
 ## Try the sample
 
@@ -25,7 +22,7 @@ task_id,task_name,description,assigned_to,priority,duration_days,depends_on,cate
 | task_id       | Unique within a project including archived tasks, ignoring case. Begin with a letter or digit. Use up to 32 ASCII letters, digits, dots, underscores or hyphens. |
 | task_name     | Required, up to 160 characters.                                                                                                                                  |
 | description   | Up to 3,000 characters.                                                                                                                                          |
-| assigned_to   | Unique full name, unique first name, prompt alias or blank. Unknown and ambiguous names require choosing a person or explicitly choosing Unassigned.             |
+| assigned_to   | Unique full name, unique first name, or blank. Unknown and ambiguous names require choosing a person or explicitly choosing Unassigned.             |
 | priority      | Low, Medium, High or Critical.                                                                                                                                   |
 | duration_days | 1 to 3,650 whole working days. A day represents six hours of effort by default. Change this in preview.                                                          |
 | depends_on    | IDs in the same import, in any row order. Wrap multiple IDs in double quotes, for example `"T03,T04"`.                                                           |

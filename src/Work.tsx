@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -55,7 +56,7 @@ export function Overview(c: Context & { tour: () => void }) {
   const review = all.filter((t) => t.status === 'In Review')
   const projects = w.projects.filter((p) => !p.archived)
   const tiles = [
-    [SquareCheckBig, 'My open tasks', mine.length, 'mine', '#147b68', '#def6ee'],
+    [SquareCheckBig, 'My open tasks', mine.length, 'mine', 'var(--accent-text)', 'var(--soft)'],
     [Clock3, 'Due or overdue', due.length, 'due', '#b9591c', '#ffeee1'],
     [CircleAlert, 'Blocked', blocked.length, 'blocked', '#bd414d', '#ffeaed'],
     [ClipboardCheck, 'In review', review.length, 'reviews', '#7746b5', '#f2eaff'],

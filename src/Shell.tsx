@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { lazy, Suspense, useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   ArrowRight,
@@ -286,12 +287,12 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
   }
   const guided = tasks.find((t) => t.id === tour?.id)
   const successor = tasks.find((t) => t.id === tour?.successor)
-  let prompt = '',
+  let tourHint = '',
     step = '',
     advance = () => {}
   if (demo && guided && successor) {
     if (guided.status === 'Done') {
-      prompt =
+      tourHint =
         'Approved! ' +
         successor.name +
         (isBlocked(successor, tasks) ? ' is waiting for other work.' : ' is now ready to start.')
@@ -301,21 +302,21 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
         openTask(successor)
       }
     } else if (guided.status === 'In Review') {
-      prompt = 'As Rahul, check the submission and choose Approve.'
+      tourHint = 'As Rahul, check the submission and choose Approve.'
       step = 'Review as leader'
       advance = () => {
         switchRole('Leader')
         openTask(guided)
       }
     } else if (guided.assignee !== 'priya') {
-      prompt = 'Choose Edit, assign the banner to Priya Shah, and save.'
+      tourHint = 'Choose Edit, assign the banner to Priya Shah, and save.'
       step = 'Assign as leader'
       advance = () => {
         switchRole('Leader')
         openTask(guided)
       }
     } else {
-      prompt =
+      tourHint =
         guided.status === 'To Do'
           ? 'As Priya, choose Start to begin work.'
           : 'Choose Submit for review and add a short note.'
@@ -659,9 +660,9 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
               Offline · {demo ? 'Demo edits stay on this device.' : 'Reconnect to sync live changes.'}
             </div>
           )}
-          {prompt && (
+          {tourHint && (
             <div className="tour spread wrap">
-              <span>{prompt}</span>
+              <span>{tourHint}</span>
               <div className="cluster">
                 <button className="primary" onClick={advance}>
                   {step} <ArrowRight />
@@ -752,7 +753,7 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
           task={task}
           close={close}
           dragAction={drag}
-          guide={guided && task?.id === guided.id ? prompt : ''}
+          guide={guided && task?.id === guided.id ? tourHint : ''}
         />
       )}
       {taskId && !task && (

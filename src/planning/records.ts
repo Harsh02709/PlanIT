@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { safeUrl, type Project, type Task } from '../model'
 import { localDate } from './schedule'
 

@@ -1,3 +1,4 @@
+// PlanIT by Harsh Khatri (@Harsh02709)
 import { waiting, type Person, type Task } from '../model'
 
 export function progress(tasks: Task[]) {
