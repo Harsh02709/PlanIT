@@ -1,5 +1,6 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
 import { liveEnabled } from './availability'
+import { captureEmailAction } from './live/EmailAction'
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './base.css'
@@ -9,6 +10,7 @@ import Shell from './Shell'
 import type { Session } from './live'
 import { applyLocal } from './workflow'
 import type { Role, Workspace } from './model'
+captureEmailAction()
 const Live = liveEnabled ? lazy(() => import('./live')) : null
 type Theme = 'system' | 'light' | 'dark'
 export type Appearance = { theme: Theme; choose: (theme: Theme) => void }

@@ -1,19 +1,10 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, useEffect, useState, type ReactNode } from 'react'
 import { onAuthStateChanged, signOut, type User } from '@firebase/auth'
-import { ArrowLeft, ArrowRight, Building2, LogOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, LogOut, ShieldCheck } from 'lucide-react'
 import { Logo } from '../ui'
 import { limits, type Person, type Post, type Project, type Task, type Workspace } from '../model'
-import {
-  client,
-  emulated,
-  googleLogin,
-  message,
-  type Client,
-  type Data,
-  type Invitation,
-  type Space,
-} from './client'
+import { client, message, type Client, type Data, type Invitation, type Space } from './client'
 import {
   claim,
   createSpace,
@@ -24,7 +15,10 @@ import {
   watchSpace,
   watchSpaces,
 } from './repository'
+import { visit, watchBlock, watchOwner } from './access'
 import Admin from './Admin'
+import { SignIn, Verification } from './EmailAuth'
+import { takeEmailAction } from './EmailAction'
 import './live.css'
 
 export interface Session {
@@ -115,11 +109,12 @@ function Retry({ error, retry }: { error: string; retry: () => void }) {
 
 export default function Live({ onBack, remember, children }: Props) {
   const [connection, setConnection] = useState<Client>()
-  const [persistent, setPersistent] = useState(remember)
+  const [link, setLink] = useState(takeEmailAction)
   const [user, setUser] = useState<User | null>()
-  const [name, setName] = useState('')
+  const [verification, setVerification] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const { run, busy, error, setError } = useAction()
+  const action = useAction()
+  const { run, error, setError } = action
   useEffect(() => {
     let active = true
     let unsubscribe: (() => void) | undefined
@@ -137,13 +132,20 @@ export default function Live({ onBack, remember, children }: Props) {
       unsubscribe?.()
     }
   }, [remember, attempt, setError])
-  if (connection && user) {
+  if (connection && user && !link) {
     const exit = () =>
       run(async () => {
         select(user.uid, '')
         await signOut(connection.auth)
         onBack()
       })
+    if (!user.emailVerified) {
+      return (
+        <Gate exit={exit} signedIn>
+          <Verification user={user} status={verification} setStatus={setVerification} action={action} />
+        </Gate>
+      )
+    }
     return (
       <Chooser
         key={user.uid + (location.hash.startsWith('#/invite/') ? 'join' : 'workspace')}
@@ -171,51 +173,14 @@ export default function Live({ onBack, remember, children }: Props) {
           <Waiting text="Connecting securely…" retry={() => setAttempt(attempt + 1)} />
         )
       ) : (
-        <>
-          <p>
-            {emulated
-              ? 'Local emulator · Use a fictional name.'
-              : 'Use Google to access your team’s live workspaces and invitations.'}
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              void run(() => googleLogin(connection.auth, name))
-            }}
-          >
-            {emulated && (
-              <label>
-                Test name
-                <input required value={name} onChange={(e) => setName(e.target.value)} />
-              </label>
-            )}
-            <label>
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={persistent}
-                onChange={(e) => {
-                  const value = e.target.checked
-                  void run(async () => {
-                    await client(value)
-                    setPersistent(value)
-                  })
-                }}
-              />
-              Stay signed in on this device
-            </label>
-            {error && <p role="alert">{error}</p>}
-            <button type="submit" className="primary" disabled={busy}>
-              {busy ? 'Signing in…' : emulated ? 'Sign in to emulator' : 'Continue with Google'}{' '}
-              <ArrowRight size={16} />
-            </button>
-          </form>
-          {!emulated && (
-            <a href="https://accounts.google.com/signin/recovery" rel="noopener noreferrer" target="_blank">
-              Recover your Google account
-            </a>
-          )}
-        </>
+        <SignIn
+          auth={connection.auth}
+          link={link}
+          clearLink={() => setLink('')}
+          remember={remember}
+          setVerification={setVerification}
+          action={action}
+        />
       )}
     </Gate>
   )
@@ -240,7 +205,84 @@ function tokenFrom(url: string) {
   return match?.[1] || ''
 }
 type Panel = { connection: Client; user: User; exit: () => void; children: Props['children'] }
-function Chooser({ connection, user, exit, children }: Panel) {
+const Dashboard = lazy(() => import('../operator/Dashboard'))
+
+function AdminLink() {
+  return (
+    <a className="cluster" href="#/live/admin">
+      <ShieldCheck size={17} />
+      Super admin
+    </a>
+  )
+}
+
+function Chooser(props: Panel) {
+  const { user, connection, exit } = props
+  const { db } = connection
+  const [owner, setOwner] = useState<boolean>()
+  const [blocked, setBlocked] = useState<boolean>()
+  const [ready, setReady] = useState(false)
+  const [issue, setIssue] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const dashboard = location.hash.split('?')[0] === '#/live/admin'
+  useEffect(() => {
+    const stop = watchBlock(db, user.uid, setBlocked, (error) => setIssue(message(error)))
+    const stopOwner = watchOwner(db, user.uid, setOwner)
+    return () => {
+      stop()
+      stopOwner()
+    }
+  }, [db, user.uid, attempt])
+  useEffect(() => {
+    let active = true
+    if (blocked) setReady(false)
+    if (blocked === false)
+      visit(db, user)
+        .then(() => {
+          if (active) setReady(true)
+        })
+        .catch((error) => {
+          if (active) setIssue(message(error))
+        })
+    return () => {
+      active = false
+    }
+  }, [db, user, blocked, attempt])
+
+  if (blocked)
+    return (
+      <Gate exit={exit} signedIn>
+        <h1>Account suspended</h1>
+        <p>Contact the site owner to restore access.</p>
+      </Gate>
+    )
+  if (issue || !ready || blocked === undefined || (dashboard && owner === undefined)) {
+    const retry = () => {
+      setIssue('')
+      setBlocked(undefined)
+      setOwner(undefined)
+      setAttempt((a) => a + 1)
+    }
+    return (
+      <Gate exit={exit} signedIn>
+        {issue ? <Retry error={issue} retry={retry} /> : <Waiting text="Checking access…" retry={retry} />}
+      </Gate>
+    )
+  }
+  if (dashboard)
+    return owner ? (
+      <Dashboard connection={connection} user={user} exit={exit} />
+    ) : (
+      <Gate exit={exit} signedIn>
+        <h1>Access restricted</h1>
+        <p>Sign in with the site owner’s Google account.</p>
+        <a href="#/live">Back to workspaces</a>
+      </Gate>
+    )
+  return <WorkspacePicker {...props} operator={!!owner} />
+}
+
+function WorkspacePicker({ connection, user, exit, children, operator }: Panel & { operator: boolean }) {
   const { db } = connection
   const [token, setToken] = useState(() => tokenFrom(location.hash))
   const linkedSpace = location.hash.match(/^#\/live\/w\/([0-9a-f-]{36})\//)?.[1]
@@ -286,6 +328,17 @@ function Chooser({ connection, user, exit, children }: Panel) {
       window.dispatchEvent(new Event('hashchange'))
     }
   }
+  if (space?.paused && !token)
+    return (
+      <Gate exit={exit} signedIn>
+        <h1>Workspace paused</h1>
+        <p>{space.name} is temporarily unavailable. Its data is preserved.</p>
+        <button className="secondary" onClick={() => choose('')}>
+          Switch workspace
+        </button>
+        {operator && <AdminLink />}
+      </Gate>
+    )
   if (space && !token)
     return (
       <Connected
@@ -294,6 +347,7 @@ function Chooser({ connection, user, exit, children }: Panel) {
         user={user}
         exit={exit}
         space={space}
+        operator={operator}
         switchWorkspace={() => choose('')}
       >
         {children}
@@ -305,6 +359,7 @@ function Chooser({ connection, user, exit, children }: Panel) {
     <Gate exit={exit} signedIn>
       <h1>{token ? 'Workspace invitation' : 'Choose a workspace'}</h1>
       <p>{user.email}</p>
+      {operator && <AdminLink />}
       {error && (
         <Retry
           error={error}
@@ -349,9 +404,10 @@ function Chooser({ connection, user, exit, children }: Panel) {
             </p>
           )}
           {spaces.map((s) => (
-            <button key={s.id} className="secondary" onClick={() => choose(s.id)}>
+            <button key={s.id} className="secondary" disabled={s.paused} onClick={() => choose(s.id)}>
               <Building2 size={16} />
               {s.name}
+              {s.paused ? ' · Paused' : ''}
               <ArrowRight size={16} />
             </button>
           ))}
@@ -379,28 +435,31 @@ function Chooser({ connection, user, exit, children }: Panel) {
               </button>
             </form>
           )}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              setError('')
-              setToken(tokenFrom(link))
-            }}
-          >
-            <label>
-              Invitation link
-              <input
-                type="text"
-                required
-                autoComplete="off"
-                placeholder="Paste your invite here"
-                value={link}
-                onChange={(e) => setLink(e.target.value)}
-              />
-            </label>
-            <button className="secondary" disabled={!tokenFrom(link) || busy}>
-              Join by invitation
-            </button>
-          </form>
+          <details className="join-team">
+            <summary>Have an invite?</summary>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                setError('')
+                setToken(tokenFrom(link))
+              }}
+            >
+              <label>
+                Invitation link
+                <input
+                  type="text"
+                  required
+                  autoComplete="off"
+                  placeholder="Paste your invite here"
+                  value={link}
+                  onChange={(e) => setLink(e.target.value)}
+                />
+              </label>
+              <button className="secondary" disabled={!tokenFrom(link) || busy}>
+                Join by invitation
+              </button>
+            </form>
+          </details>
         </>
       )}
     </Gate>
@@ -413,8 +472,9 @@ function Connected({
   exit,
   children,
   space,
+  operator,
   switchWorkspace,
-}: Panel & { space: Space; switchWorkspace: () => void }) {
+}: Panel & { operator: boolean; space: Space; switchWorkspace: () => void }) {
   const [data, setData] = useState<Data>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -455,6 +515,11 @@ function Connected({
     saveProject: (p) => saveProject(actor, data, p),
     saveTasks: (tasks) => saveTasks(actor, data, tasks),
     savePost: (post) => savePost(actor, post),
-    admin: <Admin actor={actor} data={data} email={user.email || ''} />,
+    admin: (
+      <>
+        {operator && <AdminLink />}
+        <Admin actor={actor} data={data} email={user.email || ''} />
+      </>
+    ),
   })
 }

@@ -1,0 +1,124 @@
+/* PlanIT by Harsh Khatri (@Harsh02709) */
+.visit-choice,
+.visit-report {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px 20px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.visit-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 920px;
+  width: 92%;
+  margin: 0 auto 32px;
+}
+.visit-choice p,
+.visit-report p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.visit-choice p {
+  margin-top: 4px;
+}
+.visit-report {
+  display: grid;
+  gap: 12px;
+}
+.visit-report h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.visit-report h3 svg {
+  color: var(--accent-text);
+}
+.visit-report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.visit-report th,
+.visit-report td {
+  padding: 8px 3px;
+  border-bottom: 1px solid var(--line);
+}
+.visit-report th {
+  color: var(--muted);
+  font-size: 12px;
+}
+.visit-report :is(th, td):first-child {
+  text-align: left;
+}
+.visit-report :is(th, td):last-child {
+  width: 55%;
+}
+.visit-count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+}
+.visit-count span {
+  display: block;
+  width: 80%;
+  border-radius: 8px;
+  background: var(--sub);
+}
+.visit-count i {
+  display: block;
+  height: 8px;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.visit-setup {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.visit-setup ol {
+  padding-left: 20px;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+.visit-setup li + li {
+  margin-top: 8px;
+}
+.visit-disabled {
+  color: var(--accent-text);
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 8px;
+}
+.visit-report code {
+  font-size: 12px;
+  color: var(--text);
+}
+.visit-report [role='alert'],
+.visit-choice [role='alert'] {
+  color: var(--danger);
+}
+@media (max-width: 640px) {
+  .visit-report :is(th, td):last-child {
+    width: 26%;
+  }
+  .visit-count {
+    justify-content: flex-end;
+  }
+  .visit-count span {
+    display: none;
+  }
+  .visit-choice {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

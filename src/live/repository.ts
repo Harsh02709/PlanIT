@@ -1,4 +1,5 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
+import { activity } from './access'
 import type { User } from '@firebase/auth'
 import {
   arrayRemove,
@@ -12,7 +13,6 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  setDoc,
   Timestamp,
   updateDoc,
   where,
@@ -246,6 +246,7 @@ export async function createSpace(db: Firestore, user: User, name: string) {
     createdAt: serverTimestamp(),
   })
   batch.set(doc(ref, 'members', user.uid), profile(user))
+  activity(batch, db, user.uid, 'create', ref.id)
   await batch.commit()
   return ref.id
 }
@@ -253,9 +254,10 @@ async function digest(token: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token))
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('')
 }
-export async function invite({ db, space }: Actor) {
+export async function invite({ db, space, me }: Actor) {
   const token = uid().replaceAll('-', '') + uid().replaceAll('-', '')
-  await setDoc(inviteRef(db, await digest(token)), {
+  const batch = writeBatch(db)
+  batch.set(inviteRef(db, await digest(token)), {
     wid: space.id,
     name: space.name,
     expiresAt: Timestamp.fromMillis(Date.now() + 48 * 3600000),
@@ -263,6 +265,8 @@ export async function invite({ db, space }: Actor) {
     claimedBy: '',
     revoked: false,
   })
+  activity(batch, db, me.id, 'invite', space.id)
+  await batch.commit()
   return location.origin + location.pathname + '#/invite/' + token
 }
 export function watchInvites(
@@ -284,8 +288,11 @@ export function watchInvites(
     fail,
   )
 }
-export async function revoke({ db }: Actor, key: string) {
-  await updateDoc(inviteRef(db, key), { revoked: true })
+export async function revoke({ db, space, me }: Actor, key: string) {
+  const batch = writeBatch(db)
+  batch.update(inviteRef(db, key), { revoked: true })
+  activity(batch, db, me.id, 'invite', space.id)
+  await batch.commit()
 }
 function validInvite(invitation: Invitation | undefined) {
   if (
@@ -314,6 +321,7 @@ export async function claim(db: Firestore, user: User, token: string) {
   batch.update(ref, { claimedBy: user.uid })
   batch.set(doc(space, 'members', user.uid), profile(user, key))
   batch.update(space, { memberIds: arrayUnion(user.uid) })
+  activity(batch, db, user.uid, 'join', space.id)
   await batch.commit()
   return space.id
 }
@@ -329,18 +337,17 @@ export async function membership(
   action: 'promote' | 'demote' | 'remove' | 'offer' | 'accept',
 ) {
   const ref = spaceRef(db, space.id)
-  switch (action) {
-    case 'promote':
-      return updateDoc(ref, { admins: arrayUnion(id) })
-    case 'demote':
-      return updateDoc(ref, { admins: arrayRemove(id) })
-    case 'remove':
-      return updateDoc(ref, { memberIds: arrayRemove(id) })
-    case 'offer':
-      return updateDoc(ref, { nextOwner: id })
-    case 'accept':
-      return updateDoc(ref, { owner: me.id, admins: arrayRemove(me.id), nextOwner: '' })
+  const batch = writeBatch(db)
+  const updates = {
+    promote: { admins: arrayUnion(id) },
+    demote: { admins: arrayRemove(id) },
+    remove: { memberIds: arrayRemove(id) },
+    offer: { nextOwner: id },
+    accept: { owner: me.id, admins: arrayRemove(me.id), nextOwner: '' },
   }
+  batch.update(ref, updates[action])
+  activity(batch, db, me.id, 'roles', space.id)
+  await batch.commit()
 }
 
 export async function saveProject({ db, space, me }: Actor, data: Data, p: Project) {
@@ -359,7 +366,10 @@ export async function saveProject({ db, space, me }: Actor, data: Data, p: Proje
   }
   const people = existing ? p.people : [...new Set([...p.people, me.id])]
   try {
-    await setDoc(ref, { ...p, people, revision: version + 1, modified: serverTimestamp() })
+    const batch = writeBatch(db)
+    batch.set(ref, { ...p, people, revision: version + 1, modified: serverTimestamp() })
+    activity(batch, db, me.id, 'project', space.id)
+    await batch.commit()
   } catch (e) {
     throw new Error(message(e))
   }
@@ -406,6 +416,7 @@ export async function saveTasks({ db, me, space }: Actor, data: Data, tasks: Tas
         }),
       )
       // Dependency edits made against the same project snapshot cannot both commit.
+      activity(tx, db, me.id, 'tasks', space.id)
       if (graphChanged) tx.update(ref, { revision: revision + 1, modified: serverTimestamp() })
       tasks.forEach((t, i) =>
         tx.set(records[i], {
@@ -425,7 +436,10 @@ export async function saveTasks({ db, me, space }: Actor, data: Data, tasks: Tas
 export async function savePost({ db, me, space }: Actor, post: Post) {
   const ref = doc(spaceRef(db, space.id), 'projects', post.projectId, 'posts', post.id)
   try {
-    await setDoc(ref, { ...post, by: me.id, at: serverTimestamp() })
+    const batch = writeBatch(db)
+    batch.set(ref, { ...post, by: me.id, at: serverTimestamp() })
+    activity(batch, db, me.id, 'post', space.id)
+    await batch.commit()
   } catch (e) {
     throw new Error(message(e))
   }

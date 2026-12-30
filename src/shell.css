@@ -52,6 +52,10 @@
   display: grid;
   gap: 2px;
 }
+.side-tools {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
 .side-nav > button,
 .account {
   display: flex;
@@ -71,7 +75,7 @@
 .account:hover,
 .task-row:hover,
 .progress-row:hover,
-.mini-row:hover {
+.focus-task:hover {
   background: var(--sub);
   color: var(--text);
 }
@@ -140,8 +144,7 @@
   font-weight: 650;
   font-size: 13px;
 }
-.account small,
-.mini-row small {
+.account small {
   display: block;
   color: var(--muted);
   font-weight: 450;
@@ -157,6 +160,8 @@
   flex: none;
 }
 .nav-toggle,
+.phone-nav,
+.task-tools-toggle,
 .scrim {
   display: none;
 }
@@ -212,8 +217,7 @@
 .project-grid article,
 .progress-row,
 .task-row,
-.stat,
-.mini-row,
+.focus-task,
 .dialog-body {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -303,51 +307,40 @@
   box-shadow: 0 3px 14px #151f2726;
   overflow-wrap: anywhere;
 }
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.stat {
+.team-summary {
   display: flex;
-  gap: 14px;
   align-items: center;
-  padding: 20px;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px 20px;
 }
-.stat > span:first-child {
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  width: 43px;
-  height: 43px;
-  flex: none;
-}
-.stat svg {
-  width: 23px;
-  height: 23px;
-}
-.stat > span:last-child {
-  display: grid;
-  font-weight: 500;
+.team-summary button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex: 1;
+  border-radius: 9px;
+  padding: 10px;
   color: var(--muted);
-  font-size: 13px;
-  gap: 4px;
 }
-.stat strong {
+.team-summary button:hover {
+  background: var(--sub);
+}
+.team-summary strong {
+  font-size: 19px;
   color: var(--text);
-  font-size: 28px;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
 }
 .overview-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(282px, 1fr);
   gap: 20px;
-  align-items: start;
 }
-.overview-grid > .stack {
-  gap: 20px;
+.section-head h2 small {
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0;
+  padding-left: 4px;
 }
 .section-head {
   padding-bottom: 8px;
@@ -358,7 +351,7 @@
 }
 .task-row,
 .progress-row,
-.mini-row {
+.focus-task {
   width: 100%;
   padding: 13px 6px;
   display: flex;
@@ -368,7 +361,7 @@
 }
 .task-row:not(:last-child),
 .progress-row:not(:last-child),
-.mini-row:not(:last-child),
+.focus-task:not(:last-child),
 .task-list > div:not(:last-child) {
   border-bottom: 1px solid var(--line);
 }
@@ -388,8 +381,7 @@
   font-size: 12px;
   min-width: 59px;
 }
-.task-row > svg,
-.progress-row small {
+.task-row > svg {
   color: var(--muted);
 }
 .task-row .stage {
@@ -401,8 +393,9 @@
 }
 .progress-row {
   display: grid;
-  padding: 12px 6px;
-  gap: 6px;
+  padding: 14px 6px;
+  gap: 10px;
+  min-height: 68px;
 }
 .progress-row .spread {
   font-weight: 600;
@@ -426,12 +419,17 @@ progress::-webkit-progress-value {
   background: var(--accent);
   border-radius: 5px;
 }
-.mini-row {
-  font-size: 13px;
-  font-weight: 600;
+.progress-row progress::-webkit-progress-value {
+  background: currentColor;
 }
-.mini-row small {
-  margin-top: 4px;
+.focus-task > small {
+  flex: none;
+}
+.focus-task .row-desc strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .project-grid {
   display: grid;
@@ -516,7 +514,6 @@ progress::-webkit-progress-value {
   font-weight: 600;
 }
 .board .task-card:hover,
-.stat:hover,
 .project-grid article:hover {
   border-color: color-mix(in srgb, var(--accent), var(--line) 50%);
   box-shadow: 0 4px 10px #1e3a8e12;
@@ -580,17 +577,6 @@ progress::-webkit-progress-value {
   }
 }
 @media (max-width: 1260px) {
-  .overview-grid .task-row .stage,
-  .overview-grid .task-row .priority {
-    display: none;
-  }
-  .stat {
-    padding: 16px 12px;
-    gap: 9px;
-  }
-  .stat-grid {
-    gap: 10px;
-  }
   .board {
     gap: 8px;
   }
@@ -617,14 +603,6 @@ progress::-webkit-progress-value {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 15px;
   }
-  .stat > span:first-child {
-    width: 34px;
-    height: 34px;
-  }
-  .stat svg {
-    width: 19px;
-    height: 19px;
-  }
   .overview-grid {
     gap: 13px;
   }
@@ -634,7 +612,7 @@ progress::-webkit-progress-value {
   .section-head h2 {
     font-size: 17px;
   }
-  .overview-grid .task-row {
+  .overview-grid .focus-task {
     gap: 6px;
   }
   .demo-box label {
@@ -687,8 +665,78 @@ progress::-webkit-progress-value {
   .overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .team-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 14px;
+    margin-top: 13px;
+  }
+  .team-summary h2 {
+    grid-column: 1 / -1;
+    font-size: 17px;
+  }
+  .team-summary button {
+    flex-wrap: wrap;
+    padding: 8px 0;
+    gap: 4px;
+  }
+  .team-summary button span {
+    text-align: center;
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+  .progress-row {
+    min-height: 60px;
+    padding-block: 11px;
+    gap: 6px;
+  }
+  .task-tools-toggle {
+    display: inline-flex;
+  }
+  .task-tools-toggle[aria-expanded='true'] {
+    background: var(--soft);
+    color: var(--accent-text);
+  }
+  .task-tools:not(.expanded) {
+    display: none;
+  }
+  .work-controls .cluster {
+    width: 100%;
+  }
+  .query {
+    flex: 1;
+    width: auto;
+    min-width: 118px;
+  }
+  .nav-toggle {
+    display: none;
+  }
+  .phone-nav {
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 4px 5px max(4px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .phone-nav button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: 54px;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+  .phone-nav button[aria-current] {
+    color: var(--accent-text);
+    background: var(--soft);
+  }
+  .toast {
+    bottom: calc(75px + env(safe-area-inset-bottom));
   }
   .crumbs > button:not(.icon),
   .crumbs > svg {
@@ -727,18 +775,23 @@ progress::-webkit-progress-value {
   }
 }
 @media (max-width: 540px) {
-  .stat {
-    padding: 12px 9px;
+  .overview .page-head {
+    gap: 8px;
+    margin-bottom: 16px;
   }
-  .stat strong {
+  .overview h1 {
     font-size: 23px;
   }
-  .stat > span:last-child {
-    font-size: 12px;
+  .overview .page-head .secondary {
+    padding-inline: 8px;
+    font-size: 13px;
+    gap: 5px;
   }
-  .stat > span:first-child {
-    width: 32px;
-    height: 32px;
+  .overview .page-head p {
+    font-size: 13px;
+  }
+  .focus-task {
+    padding-inline: 0;
   }
   .actions .primary {
     margin: 0 4px 0 0;
@@ -785,16 +838,17 @@ progress::-webkit-progress-value {
   .board .art {
     max-height: 134px;
   }
-  .work-controls .cluster {
-    width: 100%;
-  }
-  .query {
-    flex: 1;
-    width: auto;
-    min-width: 118px;
-  }
   .tabs {
+    justify-content: space-between;
     margin-bottom: 14px;
+    gap: 6px;
+  }
+  .tabs button {
+    padding-inline: 5px;
+    min-height: 44px;
+  }
+  .tabs button:not(:last-child) svg {
+    display: none;
   }
   .project-head .choose-project {
     max-width: 52vw;

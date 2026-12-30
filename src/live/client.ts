@@ -78,6 +78,7 @@ export async function googleLogin(auth: Client['auth'], testName: string) {
 }
 export type Client = Awaited<ReturnType<typeof client>>
 export interface Space {
+  paused?: boolean
   id: string
   name: string
   memberIds: string[]
@@ -118,9 +119,24 @@ const explanations: Record<string, string> = {
   'auth/popup-closed-by-user': 'Sign-in closed before it finished. Try again in a regular browser tab.',
   'auth/unauthorized-domain':
     'The site owner must add this hostname to Firebase Authentication’s authorized domains.',
-  'auth/operation-not-allowed': 'The site owner needs to enable Google sign-in in Firebase Authentication.',
+  'auth/operation-not-allowed':
+    'This sign-in method is disabled. Try another method or contact the site owner.',
+  'auth/invalid-email': 'Check the email address and try again.',
+  'auth/invalid-credential': 'Check your email and password, or request a new sign-in link.',
+  'auth/user-not-found': 'Check your email and password and try again.',
+  'auth/wrong-password': 'Check your email and password and try again.',
+  'auth/email-already-in-use': 'Could not create this account. Try signing in or resetting your password.',
+  'auth/weak-password': 'Try a longer password with a mixture of letters, numbers and symbols.',
+  'auth/password-does-not-meet-requirements':
+    'Try a longer password with uppercase and lowercase letters, numbers and symbols.',
+  'auth/user-disabled': 'Access to this account is disabled. Contact the site owner.',
+  'auth/too-many-requests': 'Too many attempts. Wait a few minutes before trying again.',
+  'auth/invalid-action-code': 'This link is invalid or has already been used. Request another one.',
+  'auth/expired-action-code': 'This link has expired. Request another one.',
+  'auth/unauthorized-continue-uri': 'The site owner needs to authorize this domain for Firebase email links.',
+  'auth/quota-exceeded': 'The email sending limit has been reached. Try Google or use your password.',
   'auth/invalid-api-key': 'Firebase rejected the public app configuration. Check the web app settings.',
-  'auth/network-request-failed': 'Could not reach Google. Check your connection and try again.',
+  'auth/network-request-failed': 'Could not reach the sign-in service. Check your connection and try again.',
   'permission-denied':
     'Access denied. Check your role, reload for recent changes, or ask the owner to verify Firestore rules.',
   'resource-exhausted':

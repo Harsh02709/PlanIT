@@ -3,6 +3,7 @@ import { useState } from 'react'
 import {
   ArrowRight,
   ArrowUpRight,
+  Play,
   ChevronRight,
   Clock3,
   CircleAlert,
@@ -11,11 +12,11 @@ import {
   ListFilter,
   Plus,
   Search,
-  SquareCheckBig,
+  Ellipsis,
 } from 'lucide-react'
 import { statuses, priorities, today, type Task, type Context, type Status } from './model'
 import { admin, isBlocked, isLate, manages, transition, type Action } from './workflow'
-import { Avatar, Stage, TaskCard, Head, Empty, dateLabel, PriorityIcon, timestamp } from './ui'
+import { Avatar, Stage, TaskCard, Head, Empty, dateLabel, PriorityIcon, timestamp, stages } from './ui'
 import { progress } from './Projects'
 import { ColumnEditor, columnsFor } from './Columns'
 import { Cover } from './Landing'
@@ -50,112 +51,110 @@ export function Overview(c: Context & { tour: () => void }) {
   const all = activeTasks(c),
     unfinished = all.filter((t) => t.status !== 'Done'),
     mine = unfinished.filter((t) => t.assignee === me.id).sort(dueSort)
-  const todayCount = mine.filter((t) => t.due === today()).length
-  const blocked = unfinished.filter((t) => isBlocked(t, all))
-  const due = unfinished.filter((t) => t.due && t.due <= today()).sort(dueSort)
-  const review = all.filter((t) => t.status === 'In Review')
+  const date = today()
+  const dueToday = mine.filter((t) => t.due === date).length
   const projects = w.projects.filter((p) => !p.archived)
-  const tiles = [
-    [SquareCheckBig, 'My open tasks', mine.length, 'mine', 'var(--accent-text)', 'var(--soft)'],
-    [Clock3, 'Due or overdue', due.length, 'due', '#b9591c', '#ffeee1'],
-    [CircleAlert, 'Blocked', blocked.length, 'blocked', '#bd414d', '#ffeaed'],
-    [ClipboardCheck, 'In review', review.length, 'reviews', '#7746b5', '#f2eaff'],
+  const team = [
+    [
+      Clock3,
+      'Due or overdue',
+      unfinished.filter((t) => t.due && t.due <= date).length,
+      'due',
+      'var(--progress)',
+    ],
+    [CircleAlert, 'Blocked', unfinished.filter((t) => isBlocked(t, all)).length, 'blocked', 'var(--danger)'],
+    [
+      ClipboardCheck,
+      'In review',
+      all.filter((t) => t.status === 'In Review').length,
+      'reviews',
+      'var(--review)',
+    ],
   ] as const
   return (
     <div className="overview">
       <Head
         title={'Hello, ' + me.name.split(' ')[0]}
         description={
-          new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) +
-          ' · ' +
-          (mine.length
-            ? todayCount
-              ? todayCount + ' task' + (todayCount === 1 ? '' : 's') + ' due today.'
-              : 'Nothing due today.'
-            : 'You have no open assignments.')
+          new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) +
+          (dueToday ? ' · ' + dueToday + ' due today' : '')
         }
       >
         {c.demo ? (
-          <button className="secondary" onClick={c.tour}>
-            Take the 90-second tour <ArrowRight />
+          <button className="secondary" aria-label="Take the 90-second tour" onClick={c.tour}>
+            <Play /> <span>90-second tour</span>
           </button>
         ) : (
-          admin(me) && (
+          admin(me) &&
+          projects.length > 0 && (
             <button className="secondary" onClick={() => go('team')}>
               Invite people <ArrowUpRight />
             </button>
           )
         )}
       </Head>
-      <div className="stat-grid">
-        {tiles.map(([Icon, label, value, page, color, background]) => (
-          <button className="panel stat" key={label} onClick={() => go(page)}>
-            <span style={{ background, color }}>
-              <Icon />
-            </span>
-            <span>
-              {label}
-              <strong>{value}</strong>
-            </span>
-          </button>
-        ))}
-      </div>
       {!projects.length ? (
         <div className="panel stack">
           <h2>Welcome to {w.name}</h2>
           {admin(me) ? (
             <>
-              <p>Start with a blank project or choose a template to plan your first tasks.</p>
+              <p>Start with a blank project or a template.</p>
               <div>
                 <button className="primary" onClick={c.createProject}>
-                  <Plus />
-                  New project
+                  <Plus /> New project
+                </button>
+                <button className="ghost" onClick={() => go('team')}>
+                  Invite people
                 </button>
               </div>
             </>
           ) : (
-            <p>Ask a workspace admin to add you to a project.</p>
+            <p>Ask an admin to add you to a project.</p>
           )}
         </div>
       ) : (
-        <div className="overview-grid">
-          <div className="stack">
+        <>
+          <div className="overview-grid">
             <section className="panel">
               <div className="spread section-head">
-                <h2>My tasks</h2>
+                <h2>
+                  My open tasks <small>{mine.length}</small>
+                </h2>
                 <button className="ghost" onClick={() => go('mine')}>
                   View all <ArrowRight />
                 </button>
               </div>
-              {mine.length ? (
-                mine.slice(0, 5).map((t) => <Row key={t.id} t={t} c={c} />)
-              ) : (
-                <Empty>No open tasks assigned to you.</Empty>
-              )}
+              {mine.slice(0, 4).map((t) => {
+                const { Icon, color } = stages[t.status]
+                const blocked = isBlocked(t, all)
+                return (
+                  <button className="focus-task" key={t.id} onClick={() => c.openTask(t)}>
+                    <Icon color={color} aria-label={t.status} role="img" />
+                    <span className="row-desc">
+                      <strong>{t.name}</strong>
+                      <small className={blocked ? 'warn' : 'muted'}>
+                        {blocked && 'Blocked · '}
+                        {projects.find((p) => p.id === t.projectId)?.name}
+                      </small>
+                    </span>
+                    {t.due && <small className={isLate(t) ? 'warn' : 'muted'}>{dateLabel(t.due)}</small>}
+                  </button>
+                )
+              })}
+              {!mine.length && <p>No open tasks assigned to you.</p>}
             </section>
             <section className="panel">
               <div className="spread section-head">
-                <h2>Needs attention</h2>
-                <button className="ghost" onClick={() => go('blocked')}>
-                  All blockers <ArrowRight />
+                <h2>
+                  Projects <small>{projects.length}</small>
+                </h2>
+                <button className="ghost" aria-label="View projects" onClick={() => go('projects')}>
+                  View all <ArrowRight />
                 </button>
               </div>
-              {[...new Set([...blocked, ...due])].slice(0, 5).map((t) => (
-                <Row key={t.id} t={t} c={c} />
-              ))}
-              {!blocked.length && !due.length && <p>No blocked tasks or deadlines today.</p>}
-            </section>
-          </div>
-          <div className="stack">
-            <section className="panel">
-              <div className="spread section-head">
-                <h2>Project progress</h2>
-                <button className="ghost icon" aria-label="View projects" onClick={() => go('projects')}>
-                  <ArrowUpRight />
-                </button>
-              </div>
-              {projects.map((p) => {
+              {projects.slice(0, 4).map((p) => {
                 const tasks = all.filter((t) => t.projectId === p.id)
+                const percent = progress(tasks)
                 return (
                   <button className="progress-row" key={p.id} onClick={() => go('board', p.id)}>
                     <span className="spread">
@@ -163,37 +162,32 @@ export function Overview(c: Context & { tour: () => void }) {
                         <i className="dot" style={{ background: p.color }} />
                         {p.name}
                       </span>
-                      <b>{progress(tasks)}%</b>
+                      <b>{percent}%</b>
                     </span>
-                    <progress style={{ accentColor: p.color }} max="100" value={progress(tasks)} />
-                    <small>
-                      {tasks.filter((t) => t.status === 'Done').length} of {tasks.length} tasks done
-                    </small>
+                    <progress
+                      aria-label={p.name + ' progress'}
+                      style={{ color: p.color, accentColor: p.color }}
+                      max="100"
+                      value={percent}
+                    />
                   </button>
                 )
               })}
             </section>
-            <section className="panel">
-              <div className="spread section-head">
-                <h2>Review queue</h2>
-                <button className="ghost icon" aria-label="All reviews" onClick={() => go('reviews')}>
-                  <ArrowUpRight />
-                </button>
-              </div>
-              {review.slice(0, 3).map((t) => (
-                <button className="mini-row" key={t.id} onClick={() => c.openTask(t)}>
-                  <Avatar person={w.people.find((u) => u.id === t.assignee)} />
-                  <span>
-                    {t.name}
-                    <small>{timestamp(t.submissions.at(-1)?.at || t.updatedAt)}</small>
-                  </span>
-                  <ChevronRight className="push" />
+          </div>
+          {all.length > 0 && (
+            <section className="panel team-summary">
+              <h2>Team tasks</h2>
+              {team.map(([Icon, label, value, page, color]) => (
+                <button key={page} onClick={() => go(page)}>
+                  <Icon color={color} />
+                  <strong>{value}</strong>
+                  <span>{label}</span>
                 </button>
               ))}
-              {!review.length && <p>Nothing waiting for review.</p>}
             </section>
-          </div>
-        </div>
+          )}
+        </>
       )}
     </div>
   )
@@ -209,6 +203,7 @@ export function Work(c: WorkProps) {
     [archive, setArchive] = useState(false),
     [selection, setSelection] = useState<string[]>([])
   const [editingColumns, setEditingColumns] = useState(false)
+  const [tools, setTools] = useState(false)
   const [over, setOver] = useState(''),
     [pending, setPending] = useState(false)
   const projectOnly = ['board', 'list'].includes(page)
@@ -267,7 +262,7 @@ export function Work(c: WorkProps) {
     try {
       await c.saveTasks(rows.map((t) => ({ ...t, ...patch })))
       setSelection([])
-      notify('Updated ' + rows.length + ' task(s)')
+      notify('Updated ' + rows.length + (rows.length === 1 ? ' task' : ' tasks'))
     } catch (e) {
       notify((e as Error).message)
     } finally {
@@ -277,7 +272,7 @@ export function Work(c: WorkProps) {
   const selected = tasks.filter((t) => selection.includes(t.id))
   return (
     <>
-      {!projectOnly && <Head title={title} description={source.length + ' tasks across your projects'} />}
+      {!projectOnly && <Head title={title} />}
       <div className="work-controls spread wrap">
         <div className="cluster wrap">
           <div className="query">
@@ -293,20 +288,30 @@ export function Work(c: WorkProps) {
             <ListFilter />
             Filter{who || filter || sort ? ' •' : ''}
           </button>
-          {page === 'list' && canManage && (
+          {projectOnly && (
             <button
-              className="ghost"
-              onClick={() => {
-                setArchive(!archive)
-                setSelection([])
-              }}
+              className="secondary icon task-tools-toggle"
+              aria-label="Task tools"
+              aria-expanded={tools}
+              onClick={() => setTools(!tools)}
             >
-              {archive ? 'Active tasks' : 'Archived (' + archived.length + ')'}
+              <Ellipsis />
             </button>
           )}
         </div>
         {projectOnly && (
-          <div className="cluster wrap">
+          <div className={'cluster wrap task-tools' + (tools ? ' expanded' : '')}>
+            {page === 'list' && canManage && (
+              <button
+                className="ghost"
+                onClick={() => {
+                  setArchive(!archive)
+                  setSelection([])
+                }}
+              >
+                {archive ? 'Active tasks' : 'Archived (' + archived.length + ')'}
+              </button>
+            )}
             {page === 'board' && canManage && (
               <button className="ghost" onClick={() => setEditingColumns(true)}>
                 Columns
@@ -362,6 +367,18 @@ export function Work(c: WorkProps) {
               <option value="priority">Priority</option>
             </select>
           </label>
+          {(who || filter || sort) && (
+            <button
+              className="ghost"
+              onClick={() => {
+                setFilter('')
+                setWho('')
+                setSort('')
+              }}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       )}
       {editingColumns && <ColumnEditor context={c} close={() => setEditingColumns(false)} />}
@@ -482,7 +499,10 @@ export function Work(c: WorkProps) {
                       page === 'reviews'
                         ? (t.assignee === me.id
                             ? 'Waiting for another reviewer'
-                            : manages(me, w.projects.find((p) => p.id === t.projectId)!)
+                            : manages(
+                                  me,
+                                  w.projects.find((p) => p.id === t.projectId)!,
+                                )
                               ? 'Ready for your review'
                               : 'Awaiting review') +
                           ' · ' +
@@ -498,7 +518,7 @@ export function Work(c: WorkProps) {
                 {source.length
                   ? 'No matching tasks.'
                   : page === 'reviews'
-                    ? 'No submissions waiting for review.'
+                    ? 'Nothing to review.'
                     : 'No tasks here yet.'}
               </Empty>
             )}

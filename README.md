@@ -2,7 +2,7 @@
 
 **From idea to execution.** [Try the interactive demo](https://harsh02709.github.io/PlanIT/).
 
-Plan-IT helps a team turn a list or CSV into assigned work. Team members can see what is waiting on them, share evidence, and get a decision before the next task starts. A local demo and a Google sign-in workspace use the same project views.
+Plan-IT helps a team turn a list or CSV into assigned work. Team members can see what is waiting on them, share evidence, and get a decision before the next task starts. Try the local demo or sign in with Google, a verified email and password, or a single-use email link.
 
 ![Zero In board showing dependencies, deadlines and review states](docs/board.png)
 
@@ -37,7 +37,7 @@ flowchart LR
   Browser[React application] --> Domain[Task rules and planning]
   Domain --> Demo[Local demo storage]
   Domain --> Team[Live workspace adapter]
-  Team --> Auth[Firebase Google sign-in]
+  Team --> Auth[Firebase Authentication]
   Team --> Rules[Firestore security rules]
   Rules --> DB[Firestore]
 ```
@@ -60,7 +60,9 @@ Install Chromium with `npx playwright install chromium` if a compatible system v
 - [System design, trade-offs and five-minute walkthrough](docs/DESIGN.md)
 - [CSV format and preview guide](docs/IMPORT.md)
 - [Scheduling, capacity, sprints and releases](docs/PLANNING.md)
-- [Google sign-in, Firestore schema, permissions and maintenance](docs/FIREBASE.md)
+- [Sign-in, Firestore permissions and maintenance](docs/FIREBASE.md)
+- [Site owner setup and access controls](docs/OWNER.md)
+- [Optional homepage traffic](docs/TRAFFIC.md)
 - [Deployment, backup and rollback](docs/RELEASE.md)
 
 ## Current limits

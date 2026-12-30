@@ -28,6 +28,28 @@ const invitePath = 'invitations/' + invited
 let env, owner, member, leader, other, admin
 const identity = (id, provider = 'google.com') =>
   env.authenticatedContext(id, { firebase: { sign_in_provider: provider } }).firestore()
+const account = (id, provider = 'google.com', verified = true) =>
+  env
+    .authenticatedContext(id, {
+      firebase: { sign_in_provider: provider },
+      email: id + '@example.test',
+      email_verified: verified,
+    })
+    .firestore()
+const operatorPath = 'platform/owner'
+async function appointOperator() {
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), operatorPath), { uid: 'operator' })
+  })
+  return account('operator')
+}
+const visit = (uid) => ({ uid, action: 'visit', wid: '', at: serverTimestamp() })
+const directory = (uid) => ({
+  email: uid + '@example.test',
+  name: uid,
+  provider: 'google.com',
+  lastSeen: serverTimestamp(),
+})
 function profile(id, key = '') {
   return {
     id,
@@ -424,4 +446,163 @@ test('board labels require every workflow state and a manager', async () => {
   await assertFails(changeBoard(owner, [...columns.slice(0, 3), columns[0]]))
   await assertSucceeds(changeBoard(leader, columns))
   await assertFails(change(member, 'member', 2, { status: 'Done' }))
+})
+
+test('only the console-appointed verified Google account can read platform data', async () => {
+  const first = account('first')
+  await assertFails(getDoc(doc(first, operatorPath)))
+  await assertFails(setDoc(doc(first, operatorPath), { uid: 'first' }))
+  await assertFails(getDocs(collection(first, 'workspaces')))
+  const operator = await appointOperator()
+  await assertSucceeds(getDoc(doc(operator, operatorPath)))
+  await assertFails(getDocs(collection(operator, 'platform')))
+  await assertFails(updateDoc(doc(operator, operatorPath), { uid: 'other' }))
+  await assertFails(deleteDoc(doc(operator, operatorPath)))
+  for (const key of ['workspaces', 'platformUsers', 'platformBlocks', 'platformActivity'])
+    await assertSucceeds(getDocs(collection(operator, key)))
+  for (const db of [
+    env.unauthenticatedContext().firestore(),
+    account('owner'),
+    account('admin'),
+    account('operator', 'password'),
+    account('operator', 'google.com', false),
+  ]) {
+    await assertFails(getDoc(doc(db, operatorPath)))
+    for (const key of ['workspaces', 'platformUsers', 'platformBlocks', 'platformActivity'])
+      await assertFails(getDocs(collection(db, key)))
+    await assertFails(updateDoc(doc(db, path), { paused: true }))
+    await assertFails(setDoc(doc(db, 'platformBlocks/member'), { at: serverTimestamp() }))
+  }
+  for (const target of [path + '/members/owner', project, task])
+    await assertFails(getDoc(doc(operator, target)))
+  await assertFails(updateDoc(doc(operator, path), { admins: ['admin', 'operator'] }))
+  await assertFails(deleteDoc(doc(operator, path)))
+})
+
+test('verified password accounts may join and can only record their own authenticated identity', async () => {
+  const operator = await appointOperator()
+  const entry = 'platformUsers/other'
+  const value = { ...directory('other'), provider: 'password', name: '' }
+  await assertSucceeds(setDoc(doc(owner, invitePath), invitation()))
+  for (const db of [account('other', 'password', false), account('other', 'anonymous')]) {
+    await assertFails(getDoc(doc(db, invitePath)))
+    await assertFails(setDoc(doc(db, entry), value))
+    await assertFails(redeem(db, 'other'))
+  }
+  const verified = account('other', 'password')
+  await assertSucceeds(redeem(verified, 'other'))
+  await assertSucceeds(
+    getDocs(query(collection(verified, 'workspaces'), where('memberIds', 'array-contains', 'other'))),
+  )
+  await assertSucceeds(setDoc(doc(verified, entry), value))
+  await assertSucceeds(setDoc(doc(verified, entry), { ...value, name: 'Someone' }))
+  await assertSucceeds(getDoc(doc(verified, entry)))
+  await assertSucceeds(getDoc(doc(operator, entry)))
+  await assertFails(getDoc(doc(owner, entry)))
+  await assertFails(setDoc(doc(verified, 'platformUsers/owner'), value))
+  await assertFails(setDoc(doc(operator, entry), value))
+  await assertFails(deleteDoc(doc(verified, entry)))
+  for (const invalid of [
+    { email: 'owner@example.test' },
+    { provider: 'google.com' },
+    { lastSeen: Timestamp.fromMillis(1) },
+    { name: 'a'.repeat(81) },
+    { admin: true },
+  ])
+    await assertFails(setDoc(doc(verified, entry), { ...value, ...invalid }))
+})
+
+test('blocking a user immediately denies all team access until the operator restores it', async () => {
+  const operator = await appointOperator()
+  const block = { at: serverTimestamp() }
+  const blockPath = 'platformBlocks/owner'
+  const active = account('owner')
+  await assertSucceeds(setDoc(doc(active, 'platformUsers/owner'), directory('owner')))
+  await assertSucceeds(setDoc(doc(active, invitePath), invitation()))
+  await assertFails(setDoc(doc(operator, 'platformBlocks/operator'), block))
+  await assertFails(setDoc(doc(operator, blockPath), { at: Timestamp.fromMillis(1) }))
+  await assertSucceeds(setDoc(doc(operator, blockPath), block))
+  await assertFails(updateDoc(doc(operator, blockPath), { ...block, extra: true }))
+  await assertSucceeds(getDoc(doc(active, blockPath)))
+  await assertFails(getDoc(doc(admin, blockPath)))
+  await assertFails(deleteDoc(doc(active, blockPath)))
+  await assertFails(deleteDoc(doc(admin, blockPath)))
+  for (const target of [path, path + '/members/owner', project, task, invitePath, 'platformUsers/owner'])
+    await assertFails(getDoc(doc(active, target)))
+  await assertFails(getDoc(doc(account('owner', 'password'), path)))
+  await assertFails(
+    getDocs(query(collection(active, 'workspaces'), where('memberIds', 'array-contains', 'owner'))),
+  )
+  await assertFails(setDoc(doc(active, 'platformActivity/a'), visit('owner')))
+  await assertFails(updateDoc(doc(active, path), { admins: [] }))
+  await assertFails(change(active, 'owner', 2, { name: 'Update' }))
+  await assertFails(setDoc(doc(active, 'platformUsers/owner'), directory('owner')))
+  const batch = writeBatch(active)
+  batch.set(doc(active, 'workspaces/new'), workspace())
+  batch.set(doc(active, 'workspaces/new/members/owner'), profile('owner'))
+  await assertFails(batch.commit())
+  await assertSucceeds(getDoc(doc(member, task)))
+  await assertSucceeds(deleteDoc(doc(operator, blockPath)))
+  await assertSucceeds(getDoc(doc(active, task)))
+  await assertSucceeds(change(active, 'owner', 2, { name: 'Update' }))
+})
+
+test('paused teams remain listed, with content, edits and invitation claims closed until resumed', async () => {
+  const operator = await appointOperator()
+  const batch = writeBatch(owner)
+  batch.set(doc(owner, 'workspaces/new'), { ...workspace(), paused: false })
+  batch.set(doc(owner, 'workspaces/new/members/owner'), profile('owner'))
+  await assertFails(batch.commit())
+  await assertSucceeds(setDoc(doc(owner, invitePath), invitation()))
+  await assertFails(updateDoc(doc(operator, path), { paused: 'yes' }))
+  await assertFails(updateDoc(doc(operator, path), { paused: true, name: 'Edited' }))
+  await assertSucceeds(updateDoc(doc(operator, path), { paused: true }))
+  await assertSucceeds(
+    getDocs(query(collection(member, 'workspaces'), where('memberIds', 'array-contains', 'member'))),
+  )
+  await assertFails(updateDoc(doc(owner, path), { paused: false }))
+  await assertFails(updateDoc(doc(owner, path), { admins: [] }))
+  for (const target of [path + '/members/owner', project, task, invitePath])
+    await assertFails(getDoc(doc(owner, target)))
+  await assertFails(change(owner, 'owner', 2, { name: 'Update' }))
+  await assertFails(getDocs(query(collection(admin, 'invitations'), where('wid', '==', 'w'))))
+  await assertFails(getDoc(doc(other, invitePath)))
+  await assertFails(setDoc(doc(admin, 'invitations/' + 'b'.repeat(64)), invitation()))
+  await assertFails(updateDoc(doc(admin, invitePath), { revoked: true }))
+  await assertFails(redeem(other, 'other'))
+  await assertFails(
+    setDoc(doc(owner, 'platformActivity/a'), { ...visit('owner'), action: 'project', wid: 'w' }),
+  )
+  await assertSucceeds(updateDoc(doc(operator, path), { paused: false }))
+  await assertSucceeds(redeem(other, 'other'))
+  await assertSucceeds(getDoc(doc(owner, task)))
+})
+
+test('activity is append-only, bound to a signed user and restricted to active memberships', async () => {
+  const operator = await appointOperator()
+  const events = 'platformActivity/'
+  const event = { ...visit('member'), wid: 'w', action: 'tasks' }
+  await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), events + 'guest'), visit('guest')))
+  await assertSucceeds(setDoc(doc(member, events + 'visit'), visit('member')))
+  await assertSucceeds(setDoc(doc(member, events + 'tasks'), event))
+  await assertFails(setDoc(doc(member, events + 'tasks'), event))
+  await assertFails(deleteDoc(doc(operator, events + 'tasks')))
+  await assertFails(getDoc(doc(member, events + 'tasks')))
+  await assertSucceeds(getDoc(doc(operator, events + 'tasks')))
+  await assertFails(setDoc(doc(other, events + 'spoof'), { ...event, uid: 'other' }))
+  for (const invalid of [
+    { uid: 'other' },
+    { at: Timestamp.fromMillis(1) },
+    { action: 'visit' },
+    { action: 'invalid' },
+    { text: 'private content' },
+    { wid: '' },
+    { wid: 'missing' },
+  ])
+    await assertFails(setDoc(doc(member, events + 'invalid'), { ...event, ...invalid }))
+  const batch = writeBatch(owner)
+  batch.set(doc(owner, 'workspaces/new'), workspace())
+  batch.set(doc(owner, 'workspaces/new/members/owner'), profile('owner'))
+  batch.set(doc(owner, events + 'create'), { ...visit('owner'), wid: 'new', action: 'create' })
+  await assertSucceeds(batch.commit())
 })

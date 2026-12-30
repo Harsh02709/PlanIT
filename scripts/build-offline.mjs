@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 
 const assets = readdirSync('dist/assets')
-  .filter((file) => !/^(live|firebase|firestore|auth)-/.test(file))
+  .filter((file) => !/^(live|firebase|firestore|auth|Dashboard)-/.test(file))
   .filter((file) => /\.(js|css|woff2)$/.test(file))
   .map((file) => 'assets/' + file)
 const shell = [

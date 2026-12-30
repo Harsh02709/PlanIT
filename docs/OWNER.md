@@ -1,0 +1,28 @@
+<!-- PlanIT by Harsh Khatri (@Harsh02709) -->
+
+# Site owner setup
+
+The site has one operator. Each team has its own workspace owner. Creating a workspace never grants site access.
+
+## Before publishing the site
+
+1. Sign in with the intended Google account. Open [Firebase Users](https://console.firebase.google.com/project/planit-027/authentication/users) and copy the **User UID** for that account. Check the email and Google provider.
+2. In [Firestore Data](https://console.firebase.google.com/project/planit-027/firestore/databases/-default-/data), use **Start collection** at the top level. Set collection ID `platform`, document ID `owner`, field `uid`, type **string**, and paste the copied User UID as the value. Do not use an auto-ID. To change or revoke access, update or delete this document in the console. Protect console access with two-step verification.
+3. In [Sign-in method](https://console.firebase.google.com/project/planit-027/authentication/providers), enable Google and both Email/Password options, including **Email link**. Check the authorized domain `harsh02709.github.io` and verify that email templates link back to the intended site. Password accounts must verify their email. Passwordless links require the matching address and work once. Check Firebase's current email delivery quotas for Spark before inviting a large team.
+4. Back up and review the existing [Firestore rules](https://console.firebase.google.com/project/planit-027/firestore/databases/-default-/rules). For the dedicated PlanIT database, publish the matching [rules file](../firestore.rules) before [publishing the site](RELEASE.md). A Pages deployment cannot change Firestore rules.
+5. After the site update, sign in through Google and open **Super admin** from the workspace picker or Settings. The direct path is `#/live/admin`. Check that another account sees **Access restricted**. Test suspension and restore with a disposable account. Use a test workspace to check pause and resume.
+
+## Controls
+
+- **Users** shows accounts after a verified visit to this release. Under **Find a Firebase account**, you can also suspend an older UID copied from Firebase Users. Verify it there first. A UID with no visit has no verified directory entry yet. The Firebase console remains the source for all registered identities, provider-level disabling and deletion.
+- **Workspaces** lists team names, owners and member counts. Select one to review membership or pause access. A paused team remains visible in its members’ picker, with nested content and invitation access blocked. No team data is deleted. The operator gains no project or task permissions from this role.
+- **Activity** lists signed-in visits and broad actions. The chart uses local calendar days. Search filters loaded records. Use **Load more** for older entries. Refresh to see changes.
+- **Traffic** offers [optional aggregate analytics](TRAFFIC.md). The app cannot identify signed-out guests.
+
+## Data boundaries
+
+Firestore verifies the Google provider, verified email claim and pinned UID before each privileged operation. No browser can edit `platform/owner`. Only the operator can write or remove `platformBlocks/{uid}`. Suspension denies access to PlanIT data, including with an existing sign-in. Users may still read their own suspension status. Previously downloaded data cannot be recalled.
+
+A verified visit updates `platformUsers/{uid}` with the verified email, provider, display name and server time. Visits include reloading live mode. Directory names can be edited by the person. Only the owner can browse the directory. Each recorded action adds a `platformActivity` entry containing the actor UID, workspace ID when applicable, action type and server timestamp. The rules verify identity, time and applicable membership. The client reports the action label. These records are useful for support and can be incomplete, particularly from older clients. Do not treat them as proof of misconduct. No message text, task descriptions, invitation tokens or page URLs are logged.
+
+Review the privacy notice and establish a retention period before inviting others. Activity and directory records persist until an authorized console operator removes them. Removing a Firebase Auth account does not clear Firestore records. Check Firestore usage regularly. A visit adds two writes and each recorded workspace action adds one. Access checks and dashboard queries also consume reads. Server keys do not belong in the web app or repository.

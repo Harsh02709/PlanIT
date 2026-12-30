@@ -1,15 +1,15 @@
 # Release and recovery
 
-## Public demo
+## GitHub Pages
 
-The [public demo](https://harsh02709.github.io/PlanIT/) uses GitHub Pages from the root of the `gh-pages` branch. It contains only static files and a `.nojekyll` marker. Its project data stays in the visitor’s browser. A build without Firebase settings offers a direct board link and disables team sign-in. Keep local configuration outside Git.
+The [site](https://harsh02709.github.io/PlanIT/) uses GitHub Actions for Pages. A push to main runs checks. Publication is a separate manual workflow. The demo stores edits in the browser. Live accounts require a configured build and matching Firestore rules. Keep local settings out of Git.
 
-For a release with live accounts, complete the checks below before switching Pages to GitHub Actions.
+For the site dashboard release, follow the [owner setup](OWNER.md) and publish the reviewed Firestore rules **before** deploying the web build. Record the previous rules and release commit. The existing web build can continue using ordinary workspace operations while the new rules are in place.
 
 ## One-time setup
 
 1. Keep repository administration and Firebase project ownership with the project owner. Use the owner's accounts for the administration screens. Enable account recovery and two-step verification, review connected applications and remove unused access.
-2. Review the [Firebase setup and access matrix](FIREBASE.md). The target is `planit-027`. Verify Google sign-in, the default Firestore database, current rules, and authorized domains. Save existing production rules and confirm the database has no unrelated workloads before replacing anything. No billing or Storage setup is required.
+2. Review the [Firebase setup and access matrix](FIREBASE.md). The target is `planit-027`. Verify Google sign-in, the default Firestore database, current rules, and authorized domains. Save existing production rules and confirm the database has no unrelated workloads before replacing anything. Check email/password and email-link settings. No billing or Storage setup is required.
 3. In GitHub, check **Harsh02709/PlanIT → Settings → Pages**. Confirm the repository is eligible for Pages on the current plan, and select GitHub Actions as the source. Keep the current visibility. The expected project base path is `/PlanIT/`. Use the hostname shown by Pages in Firebase Authentication's authorized domains. The usual hostname is `harsh02709.github.io`.
 4. Under **Settings → Secrets and variables → Actions → Variables**, create the public `VITE_FIREBASE_*` variables listed in [the example file](../.env.example). For a local build copy that file to `.env.local` and fill the same fields there. Use only the public Web app settings. Keep private credentials out of client code and Actions variables. The manual live release checks for the required configuration before uploading.
 5. Install Node 24, Java 21 and Chromium. The [README](../README.md) lists verification commands. The workflows build for `/PlanIT/`. For another deployment path set `VITE_BASE` to that path, including both slashes, and update the corresponding Playwright base URLs and workflow.

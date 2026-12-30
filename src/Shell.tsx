@@ -52,6 +52,8 @@ const primary = [
   ['projects', 'Projects', Folders],
   ['reviews', 'Reviews', ClipboardCheck],
   ['team', 'Team', Users],
+] as const
+const tools = [
   ['reports', 'Reports', ChartNoAxesCombined],
   ['import', 'Import & Plan', FileSpreadsheet],
 ] as const
@@ -59,6 +61,8 @@ const tabs = [
   ['board', 'Board', Kanban],
   ['list', 'List', List],
   ['calendar', 'Calendar', CalendarDays],
+] as const
+const moreViews = [
   ['timeline', 'Timeline', ChartGantt],
   ['dependencies', 'Dependencies', GitFork],
   ['backlog', 'Backlog & Sprints', ListTodo],
@@ -71,10 +75,10 @@ const extras = [
   ['due', 'Due or overdue', List],
   ['paste', 'Paste tasks', List],
 ] as const
-const allPages = [...primary, ...tabs, ...extras]
+const allPages = [...primary, ...tools, ...tabs, ...moreViews, ...extras]
 type Demo = { role: Role; switchRole: (r: Role) => void; saved: boolean; reset: () => void }
 type Props = { session: Session; demo?: Demo; hash: string; appearance: Appearance }
-type Dialog = 'new' | 'search' | 'project' | 'account' | 'workspace' | ''
+type Dialog = 'new' | 'search' | 'project' | 'account' | 'workspace' | 'views' | ''
 export default function Shell({ session, demo, hash, appearance }: Props) {
   const { workspace: w, me } = session
   const active = w.projects.filter((p) => !p.archived && (admin(me) || p.people.includes(me.id)))
@@ -82,7 +86,8 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
   const page = allPages.some((a) => a[0] === route) ? route : 'overview'
   const project = active.find((v) => v.id === pid) ||
     active[0] || { ...makeProject([]), id: 'none', name: 'No project' }
-  const projectTab = tabs.some((a) => a[0] === page)
+  const advancedView = moreViews.some((a) => a[0] === page)
+  const projectTab = advancedView || tabs.some((a) => a[0] === page)
   const canManage = !!active.length && manages(me, project)
   const [dialog, setDialog] = useState<Dialog>('')
   const [original, setOriginal] = useState<Project>(),
@@ -135,6 +140,10 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
       return
     }
     setDialog('new')
+  }
+  const openNavigation = () => {
+    setCollapsed(false)
+    setDrawer(true)
   }
   const openSearch = () => {
     setSearch('')
@@ -210,7 +219,10 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
   const [remind, setRemind] = useState(() => readStorage(readKey + '-reminders') !== 'off')
   const alerts = tasks
     .flatMap((t) => {
-      const manager = manages(me, active.find((p) => p.id === t.projectId)!)
+      const manager = manages(
+        me,
+        active.find((p) => p.id === t.projectId)!,
+      )
       const mine = t.assignee === me.id
       const mentioned = t.comments
         .at(-1)
@@ -336,16 +348,13 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
         <div className="stack">
           <Head
             title="Team"
-            description={w.people.length + ' people in ' + w.name + '. Roles shown for ' + project.name + '.'}
+            description={
+              w.people.length +
+              (w.people.length === 1 ? ' person' : ' people') +
+              (active.length ? ' · ' + project.name : '')
+            }
           />
-          {demo ? (
-            <div className="hint">
-              This is a fictional team. Switch roles in the sidebar to try another perspective. Invitations
-              are available in live workspaces.
-            </div>
-          ) : (
-            session.admin
-          )}
+          {demo ? <div className="hint">Sample team. Change roles in your profile.</div> : session.admin}
           <div className="project-grid">
             {w.people.map((p) => (
               <div className="panel stack" key={p.id}>
@@ -367,10 +376,7 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
     if (page === 'notifications')
       return (
         <>
-          <Head
-            title="Notifications"
-            description="Assignments, reviews, mentions, and deadlines while Plan-IT is open."
-          >
+          <Head title="Notifications">
             <button
               className="secondary"
               onClick={() => {
@@ -431,12 +437,12 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
                   writeStorage(readKey + '-reminders', e.target.checked ? 'on' : 'off')
                 }}
               />
-              Include due dates in notifications on this device
+              Show due dates on this device
             </label>
           </section>
           <section className="panel stack">
             <h2>Workspace usage</h2>
-            <p>Visible records only. These estimates exclude provider usage and quotas.</p>
+            <p>Only items you can see are counted.</p>
             <div>
               {active.length} / {limits.projects} active projects · {w.people.length} / {limits.people} people
               · {w.tasks.length} tasks · {w.posts?.length || 0} project posts
@@ -474,7 +480,7 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
           {demo ? (
             <section className="panel stack">
               <h2>Demo data</h2>
-              <p>Reset only the sample workspace stored on this device.</p>
+              <p>Only the demo on this device will change.</p>
               <div>
                 <button className="destructive" onClick={demo.reset}>
                   <RotateCcw />
@@ -525,7 +531,12 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
     </button>
   )
   const pageName = allPages.find((a) => a[0] === page)?.[1]
-  const match = (s: string) => s.toLowerCase().includes(search.toLowerCase())
+  const query = search.trim().toLowerCase()
+  const match = (s: string) => s.toLowerCase().includes(query)
+  const foundPages = query ? allPages.filter(([, label]) => match(label)) : []
+  const foundProjects = dialog === 'search' ? active.filter((p) => match(p.name)) : []
+  const foundTasks =
+    query && dialog === 'search' ? tasks.filter((t) => match(t.name + ' ' + t.code)).slice(0, 20) : []
   return (
     <div className={'shell' + (collapsed ? ' collapsed' : '') + (drawer ? ' drawer' : '')}>
       {drawer && <button className="scrim" aria-label="Close navigation" onClick={() => setDrawer(false)} />}
@@ -550,20 +561,23 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
           <span>{w.name}</span>
           <ChevronDown className="push" />
         </button>
-        <nav className="side-nav">
+        <nav className="side-nav" aria-label="Workspace">
           {primary.map(([key, label, Icon]) => sideNav(key, label, Icon))}
-          <div className="spread side-section">
-            PROJECTS{' '}
-            {admin(me) && (
-              <button title="New project" aria-label="Create new project" onClick={createProject}>
-                <Plus />
-              </button>
-            )}
-          </div>
+          {(admin(me) || active.length > 0) && (
+            <div className="spread side-section">
+              BOARDS
+              {admin(me) && (
+                <button title="New project" aria-label="Create new project" onClick={createProject}>
+                  <Plus />
+                </button>
+              )}
+            </div>
+          )}
           {active.map((p) => (
             <button
               key={p.id}
               className={projectTab && project.id === p.id ? 'selected' : ''}
+              aria-current={projectTab && project.id === p.id ? 'page' : undefined}
               onClick={() => go('board', p.id)}
             >
               <i className="dot" style={{ background: p.color }} />
@@ -571,12 +585,17 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
             </button>
           ))}
         </nav>
+        {active.length > 0 && (
+          <nav className="side-nav side-tools" aria-label="Project tools">
+            {tools.map(([key, label, Icon]) => sideNav(key, label, Icon))}
+          </nav>
+        )}
         <div className="side-end">
           {demo && (
             <div className="demo-box">
-              <strong>Demo • {demo.saved ? 'Saved on this device' : 'Session only'}</strong>
+              <strong>{demo.saved ? 'Saved on this device' : 'Session only'}</strong>
               <label>
-                Preview as
+                Demo role
                 <select
                   aria-label="Demo role"
                   value={demo.role}
@@ -603,14 +622,7 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
       <section className="workspace">
         <header className="topbar spread">
           <div className="cluster crumbs">
-            <button
-              aria-label="Open navigation"
-              className="ghost icon nav-toggle"
-              onClick={() => {
-                setCollapsed(false)
-                setDrawer(true)
-              }}
-            >
+            <button aria-label="Open navigation" className="ghost icon nav-toggle" onClick={openNavigation}>
               <Menu />
             </button>
             {collapsed && (
@@ -622,9 +634,13 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
                 <PanelLeft />
               </button>
             )}
-            <button onClick={() => go('projects')}>{projectTab ? 'Projects' : w.name}</button>
-            <ChevronRight />
-            <b>{projectTab ? project.name : pageName}</b>
+            {projectTab && (
+              <>
+                <button onClick={() => go('projects')}>Projects</button>
+                <ChevronRight />
+              </>
+            )}
+            <b>{pageName}</b>
           </div>
           <div className="cluster actions">
             <button
@@ -644,7 +660,7 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
               <Bell />
               {!!unread && <i />}
             </button>
-            {(canManage || (!active.length && admin(me))) && (
+            {(canManage || (!active.length && admin(me) && page !== 'overview' && page !== 'projects')) && (
               <button className="primary" onClick={createTask}>
                 <Plus />
                 {active.length ? 'New task' : 'New project'}
@@ -699,7 +715,7 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
                 </button>
               </div>
               {projectTab && (
-                <nav className="tabs">
+                <nav className="tabs" aria-label="Project views">
                   {tabs.map(([key, title, Icon]) => (
                     <button
                       key={key}
@@ -710,6 +726,14 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
                       {title}
                     </button>
                   ))}
+                  <button
+                    aria-label="More project views"
+                    aria-haspopup="dialog"
+                    aria-current={advancedView ? 'page' : undefined}
+                    onClick={() => setDialog('views')}
+                  >
+                    More <ChevronDown />
+                  </button>
                 </nav>
               )}
             </>
@@ -720,6 +744,23 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
             </div>
           </Suspense>
         </main>
+        {!drawer && (
+          <nav className="phone-nav" aria-label="Workspace shortcuts">
+            {primary.slice(0, 3).map(([key, label, Icon]) => (
+              <button
+                key={key}
+                aria-current={page === key || (key === 'projects' && projectTab) ? 'page' : undefined}
+                onClick={() => go(key)}
+              >
+                <Icon />
+                {key === 'overview' ? 'Home' : label}
+              </button>
+            ))}
+            <button aria-label="Open navigation" onClick={openNavigation}>
+              <Menu /> Menu
+            </button>
+          </nav>
+        )}
       </section>
       {toast && (
         <div className="toast" role="status">
@@ -807,6 +848,13 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
           </div>
         </Modal>
       )}
+      {dialog === 'views' && (
+        <Modal title="More project views" close={close}>
+          <nav className="side-nav" aria-label="More project views">
+            {moreViews.map(([key, label, Icon]) => sideNav(key, label, Icon))}
+          </nav>
+        </Modal>
+      )}
       {dialog === 'search' && (
         <Modal title="Quick search" close={close} wide>
           <div className="stack">
@@ -817,29 +865,31 @@ export default function Shell({ session, demo, hash, appearance }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <div className="cluster wrap">
-              {allPages
-                .filter(([, label]) => match(label))
-                .map(([key, label]) => (
+            {foundPages.length > 0 && (
+              <div className="cluster wrap">
+                {foundPages.map(([key, label]) => (
                   <button className="secondary" key={key} onClick={() => go(key)}>
                     {label}
                   </button>
                 ))}
-            </div>
-            {active
-              .filter((p) => match(p.name))
-              .map((p) => (
-                <button key={p.id} onClick={() => go('board', p.id)} className="ghost">
-                  <Folders />
-                  {p.name}
-                </button>
-              ))}
-            {tasks
-              .filter((t) => match(t.name + ' ' + t.code))
-              .slice(0, 20)
-              .map((t) => (
-                <Row key={t.id} c={ctx} t={t} />
-              ))}
+              </div>
+            )}
+            {foundProjects.length > 0 && (
+              <div className="side-nav">
+                {foundProjects.map((p) => (
+                  <button key={p.id} onClick={() => go('board', p.id)}>
+                    <i className="dot" style={{ background: p.color }} />
+                    {p.name}
+                  </button>
+                ))}
+              </div>
+            )}
+            {foundTasks.map((t) => (
+              <Row key={t.id} c={ctx} t={t} />
+            ))}
+            {query && !foundPages.length && !foundProjects.length && !foundTasks.length && (
+              <p role="status">No matches found.</p>
+            )}
           </div>
         </Modal>
       )}

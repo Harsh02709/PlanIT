@@ -10,7 +10,8 @@ const executablePath =
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: 'live.spec.ts',
+  testMatch: ['live.spec.ts', 'operator.spec.ts', 'email.spec.ts'],
+  workers: 1,
   outputDir: 'test-results/live',
   timeout: 180_000,
   expect: { timeout: 20_000 },

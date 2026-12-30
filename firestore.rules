@@ -1,6 +1,14 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
 // Invitations use the token digest as ID. Their workspace, name, creation
 // and expiry timestamps are fixed. Only claimedBy and revoked can change.
+// The console provisions platform/owner with one verified Google user's uid.
+// No browser can appoint an operator. Operators can moderate access without
+// joining any team's projects. The optional paused boolean defaults to false.
+// platformBlocks/{uid} holds a single server timestamp at, until restored.
+// platformUsers/{uid} records the verified email and provider, display name
+// (up to 80 characters) and lastSeen server timestamp. No client roles.
+// platformActivity/{id} records uid, action, workspace ID or empty wid, and
+// the server timestamp at. Event data is immutable and operator-readable only.
 // Workspaces have a name, one owner, member and admin UID lists, an optional
 // successor (nextOwner or the empty string) and a creation timestamp.
 // Members use the authenticated UID as ID. Visible profiles contain a name,
@@ -14,18 +22,68 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function uid() { return request.auth.uid; }
+    function verified() { return request.auth.token.get('email_verified', false) == true; }
+    function provider() { return request.auth.token.firebase.sign_in_provider; }
+    function authenticated() {
+      return request.auth != null
+        && (provider() == 'google.com' || (provider() == 'password' && verified()));
+    }
     function signed() {
-      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+      return authenticated() && !exists(/databases/$(database)/documents/platformBlocks/$(uid()));
+    }
+    function operator() {
+      let ref = /databases/$(database)/documents/platform/owner;
+      return signed() && provider() == 'google.com' && verified()
+        && exists(ref) && get(ref).data.uid == uid();
     }
     function space(w) { return /databases/$(database)/documents/workspaces/$(w); }
     function person(w, u) { return /databases/$(database)/documents/workspaces/$(w)/members/$(u); }
     function invitation(key) { return /databases/$(database)/documents/invitations/$(key); }
     function project(w, p) { return /databases/$(database)/documents/workspaces/$(w)/projects/$(p); }
-    function member(w) { return signed() && uid() in get(space(w)).data.memberIds; }
+    function active(data) { return data.get('paused', false) == false; }
+    function member(w) {
+      return signed() && active(get(space(w)).data) && uid() in get(space(w)).data.memberIds;
+    }
     function admin(data) { return uid() == data.owner || uid() in data.admins; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function short(s, max) { return s is string && s.size() <= max; }
     function named(s, max) { return short(s, max) && s.matches('(?s).*[^[:space:]].*'); }
+
+    match /platform/owner {
+      allow get: if operator();
+    }
+    match /platformBlocks/{u} {
+      function validBlock(d) {
+        return short(u, 128) && d.keys().hasOnly(['at']) && d.at == request.time;
+      }
+      allow get: if (authenticated() && u == uid()) || operator();
+      allow list: if operator();
+      allow create, update: if operator() && uid() != u && validBlock(request.resource.data);
+      allow delete: if operator() && uid() != u;
+    }
+    match /platformUsers/{u} {
+      function directoryEntry(d) {
+        return d.keys().hasOnly(['email','name','lastSeen','provider'])
+          && named(d.email, 320) && d.email == request.auth.token.email
+          && short(d.name, 80) && d.lastSeen == request.time && d.provider == provider();
+      }
+      allow get: if (signed() && u == uid()) || operator();
+      allow list: if operator();
+      allow create, update: if signed() && verified() && uid() == u && directoryEntry(request.resource.data);
+    }
+    // Activity is reported by the client. Only identity, membership and time are verified here.
+    match /platformActivity/{id} {
+      function event(d) {
+        return d.keys().hasOnly(['uid','action','wid','at']) && d.uid == uid() && d.at == request.time
+          && ((d.action == 'visit' && d.wid == '')
+            || (d.action in ['create','join','project','tasks','post','invite','roles']
+              && d.wid is string && d.wid.matches('[^/]{1,128}')
+              && active(getAfter(space(d.wid)).data) && uid() in getAfter(space(d.wid)).data.memberIds));
+      }
+      allow read: if operator();
+      allow create: if signed() && id.matches('[a-zA-Z0-9_-]{1,128}') && event(request.resource.data);
+    }
+
     function validClaim(w, key) {
       let old = get(invitation(key)).data;
       return old.wid == w && old.claimedBy == '' && !old.revoked
@@ -33,17 +91,19 @@ service cloud.firestore {
     }
     match /invitations/{key} {
       // A direct lookup by an unguessable digest reveals only the workspace preview.
-      allow get: if signed();
-      allow list: if signed() && admin(get(space(resource.data.wid)).data);
+      allow get: if signed() && (resource == null || active(get(space(resource.data.wid)).data));
+      allow list: if signed() && active(get(space(resource.data.wid)).data) && admin(get(space(resource.data.wid)).data);
       allow create: if signed() && key.matches('[a-f0-9]{64}')
         && request.resource.data.keys().hasOnly(['wid','name','createdAt','expiresAt','claimedBy','revoked'])
+        && active(get(space(request.resource.data.wid)).data)
         && admin(get(space(request.resource.data.wid)).data)
         && request.resource.data.name == get(space(request.resource.data.wid)).data.name
         && request.resource.data.createdAt == request.time
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(7,'d')
         && request.resource.data.claimedBy == '' && request.resource.data.revoked == false;
-      allow update: if signed() && !resource.data.revoked && resource.data.claimedBy == ''
+      allow update: if signed() && active(get(space(resource.data.wid)).data)
+        && !resource.data.revoked && resource.data.claimedBy == ''
         && ((changed().hasOnly(['revoked']) && request.resource.data.revoked == true
           && admin(get(space(resource.data.wid)).data))
           || (changed().hasOnly(['claimedBy']) && request.resource.data.claimedBy == uid()
@@ -54,7 +114,8 @@ service cloud.firestore {
 
     match /workspaces/{w} {
       function validWorkspace(d) {
-        return d.keys().hasOnly(['name','owner','admins','memberIds','nextOwner','createdAt'])
+        return d.keys().hasOnly(['name','owner','admins','memberIds','nextOwner','createdAt','paused'])
+          && d.get('paused', false) is bool
           && named(d.name,80) && d.owner is string && d.nextOwner is string && d.createdAt is timestamp
           && d.memberIds is list && d.memberIds.size() <= 25
           && d.memberIds.toSet().size() == d.memberIds.size()
@@ -71,14 +132,17 @@ service cloud.firestore {
             && d.memberIds == old.memberIds.concat([uid()]) && !exists(person(w,uid()))
             && validClaim(w,getAfter(person(w,uid())).data.invitation));
       }
-      allow read: if signed() && uid() in resource.data.memberIds;
-      allow create: if signed() && validWorkspace(request.resource.data)
+      // A paused workspace stays in the switcher. All nested data stays closed until resumed.
+      allow read: if (signed() && uid() in resource.data.memberIds) || operator();
+      allow create: if signed() && !('paused' in request.resource.data) && validWorkspace(request.resource.data)
         && request.resource.data.createdAt == request.time
         && request.resource.data.owner == uid() && request.resource.data.admins == []
         && request.resource.data.nextOwner == '' && request.resource.data.memberIds == [uid()]
         && getAfter(person(w,uid())).data.id == uid();
-      allow update: if signed() && validWorkspace(request.resource.data)
+      allow update: if signed() && active(resource.data) && validWorkspace(request.resource.data)
         && manageWorkspace(request.resource.data,resource.data);
+      allow update: if changed().hasOnly(['paused']) && request.resource.data.paused is bool
+        && operator() && validWorkspace(request.resource.data);
 
       match /members/{u} {
         function profile(d) {
@@ -88,7 +152,7 @@ service cloud.firestore {
             && d.color.matches('#[0-9a-fA-F]{6}');
         }
         allow read: if member(w);
-        allow create: if signed() && uid() == u && profile(request.resource.data)
+        allow create: if signed() && uid() == u && active(getAfter(space(w)).data) && profile(request.resource.data)
           && request.resource.data.joinedAt == request.time && u in getAfter(space(w)).data.memberIds
           && ((!exists(space(w)) && getAfter(space(w)).data.owner == u && request.resource.data.invitation == '')
             || validClaim(w, request.resource.data.invitation));

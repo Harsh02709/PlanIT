@@ -21,7 +21,9 @@
 }
 .live-card {
   width: min(440px, 100%);
-  box-shadow: 0 24px 72px #0f245240, 0 3px 12px #0f245218;
+  box-shadow:
+    0 24px 72px #0f245240,
+    0 3px 12px #0f245218;
 }
 .live-card h1 {
   font-size: clamp(25px, 5vw, 32px);
@@ -119,4 +121,63 @@
   white-space: normal;
   overflow-wrap: anywhere;
   min-width: 0;
+}
+
+.live-card form:is(.google-login, .email-form) {
+  padding-top: 0;
+  border-top: 0;
+}
+.live-card :is(.google-login, .email-form) :is(.primary, .secondary),
+.live-card > .primary {
+  min-height: 44px;
+}
+.email-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.email-options button {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+.email-password {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
+}
+.email-password > div {
+  grid-column: 1 / -1;
+  position: relative;
+}
+.live-card .email-password input:not([type='checkbox']) {
+  padding-right: 46px;
+}
+.email-password .icon {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.live-card .email-password .live-back {
+  font-size: 13px;
+}
+.email-form [role='status'] {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--accent-text);
+  background: var(--soft);
+}
+
+.join-team summary {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-align: center;
+  padding-block: 6px;
+}
+.join-team form {
+  margin-top: 8px;
 }

@@ -1,4 +1,5 @@
 // PlanIT by Harsh Khatri (@Harsh02709)
+import { VisitorConsent } from './traffic/VisitorConsent'
 import { liveEnabled } from './availability'
 import { useState } from 'react'
 import {
@@ -212,21 +213,9 @@ function Preview() {
   )
 }
 const features = [
-  [
-    FileSpreadsheet,
-    'Start with a plan',
-    'Add a single task, paste a list, or import a CSV. Check assignments and dependencies before you publish.',
-  ],
-  [
-    Kanban,
-    'Know what’s next',
-    'Switch between a board, list, calendar, and timeline. See who’s responsible and what’s holding up the team.',
-  ],
-  [
-    CheckCheck,
-    'Review together',
-    'Share work, request changes, and approve the final version. Teammates can see when their next task is ready.',
-  ],
+  [FileSpreadsheet, 'Start with a plan', 'Add a task, paste a list or import a CSV.'],
+  [Kanban, 'Know what’s next', 'See who’s doing what and when it’s due.'],
+  [CheckCheck, 'Review together', 'Share work and approve it together.'],
 ] as const
 export default function Landing({ dark, toggle }: { dark: boolean; toggle: () => void }) {
   const [menu, setMenu] = useState(false)
@@ -275,18 +264,14 @@ export default function Landing({ dark, toggle }: { dark: boolean; toggle: () =>
               </svg>
             </span>
           </h1>
-          <p>
-            Plan projects, assign tasks, and review work with your team. <br />
-            All in one clear, shared workspace.
-          </p>
+          <p>Organize tasks and track your team’s progress.</p>
           <div className="hero-actions cluster">
             <a className="primary" href="#/demo">
               Explore Demo <ArrowRight size={19} />
             </a>
             {liveEnabled ? (
               <a className="secondary" href="#/live">
-                <GoogleMark />
-                Sign in with Google
+                Sign in <ArrowUpRight size={18} />
               </a>
             ) : (
               <a className="secondary" href="#/demo/projects/p1/board">
@@ -311,10 +296,7 @@ export default function Landing({ dark, toggle }: { dark: boolean; toggle: () =>
         </section>
         <section id="how" className="info">
           <h2>How it works</h2>
-          <p>
-            Create a workspace and invite your team. Choose a template or start with a blank project. Assign
-            work, attach links, and review each submission before marking it done.
-          </p>
+          <p>Create a project, invite your team and assign your first task.</p>
           <a className="primary" href="#/demo">
             Explore Demo <ArrowRight size={18} />
           </a>
@@ -322,12 +304,10 @@ export default function Landing({ dark, toggle }: { dark: boolean; toggle: () =>
         <section id="about" className="info">
           <h2>About Plan-IT</h2>
           <strong>By Harsh Khatri</strong>
-          <p>
-            Built for small teams who want to see what’s ready and who’s waiting. Explore the fictional Harsh
-            Studios workspace without an account. Demo edits stay on this device.
-          </p>
+          <p>Try a sample project without signing in. Demo edits stay on this device.</p>
         </section>
       </main>
+      <VisitorConsent />
       <footer className="spread">
         <Logo /> Designed &amp; Developed by Harsh Khatri
       </footer>
