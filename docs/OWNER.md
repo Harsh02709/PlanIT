@@ -12,10 +12,12 @@ Open [Site owner sign-in](https://harsh02709.github.io/PlanIT/#/live/admin) in a
 | --- | --- |
 | Google sign-in closes | Allow pop-ups for `harsh02709.github.io` and keep the Google window open. On Android, try the link in a normal Chrome tab. The app checks owner access after sign-in. |
 | Access restricted after email sign-in | Choose **Sign out**, then **Continue with Google**. Even the same email address needs a Google session for the dashboard. |
-| Access restricted after Google sign-in | Confirm the email. Expand **Check my account** to see your own Firebase User UID. Compare it with the `uid` string in the top-level `platform/owner` document of the default database. After correcting it in the console, tap **Check again**. |
+| Access restricted after Google sign-in | Verify the email under **Signed in as**. Copy your UID from **Check my account** and open the [exact owner document](https://console.firebase.google.com/project/planit-027/firestore/databases/-default-/data/~2Fplatform~2Fowner) in the default database. Compare the `uid` string and tap **Check again** after saving. |
 | Access denied or a missing authorized domain | Confirm the production domain in Authentication and check that the deployed Firestore rules match this release. Keep the owner check enabled. |
 
 Use the UID from Firebase Authentication. A workspace ID, email address or Google profile ID will fail the check. Only assign a UID that you have verified belongs to your own account.
+
+If the console says **This document does not exist**, the breadcrumb shows the requested path even though there is no saved record. From the direct link, choose **Add document** under **platform**. Enter `owner` as the document ID, add a string field named `uid`, paste the verified UID and save. Open the link again to verify the saved field. A location under a workspace or a name with an extra space can show a matching UID in a filter while the required record is missing. Leave other records in place. Creating the record does not require a rules change or site release.
 
 ## Before publishing the site
 

@@ -479,6 +479,44 @@ test('only the console-appointed verified Google account can read platform data'
   await assertFails(deleteDoc(doc(operator, path)))
 })
 
+test('owner document and dashboard require the same exact Google assignment', async () => {
+  const id = 'ExampleGoogleAccount42'
+  const google = account(id)
+  const assignment = { uid: id }
+  const provision = (target, data) =>
+    env.withSecurityRulesDisabled((context) => setDoc(doc(context.firestore(), target), data))
+  const checkAccess = async (client, check) => {
+    await check(getDoc(doc(client, operatorPath)))
+    await check(getDocs(collection(client, 'platformUsers')))
+  }
+  await assertSucceeds(setDoc(doc(google, 'platformUsers', id), directory(id)))
+  await provision(path + '/platform/owner', assignment)
+  // A filter on a lookalike collection can return "owner" while the real path is empty.
+  await provision('platform /owner', assignment)
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore()
+    const result = await getDocs(query(collection(db, 'platform '), where('uid', '==', id)))
+    assert.deepEqual(result.docs.map((entry) => entry.id), ['owner'])
+    assert.equal((await getDocs(collection(db, 'platform'))).empty, true)
+  })
+  await checkAccess(google, assertFails)
+  await provision('platform/owner ', assignment)
+  await checkAccess(google, assertFails)
+  for (const invalid of [{ uid: id + ' ' }, { uid: id.toLowerCase() }, { uid: [id] }, { UID: id }]) {
+    await provision(operatorPath, invalid)
+    await checkAccess(google, assertFails)
+  }
+  await provision(operatorPath, assignment)
+  await checkAccess(google, assertSucceeds)
+  await checkAccess(account(id, 'password'), assertFails)
+  await checkAccess(account(id, 'google.com', false), assertFails)
+  await checkAccess(account('another'), assertFails)
+  await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), 'platform')))
+  await assertFails(setDoc(doc(google, operatorPath), { ...assignment, isAdmin: true }))
+  await provision('platformBlocks/' + id, { at: Timestamp.now() })
+  await checkAccess(google, assertFails)
+})
+
 test('verified password accounts may join and can only record their own authenticated identity', async () => {
   const operator = await appointOperator()
   const entry = 'platformUsers/other'
